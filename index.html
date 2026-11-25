@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAGED reference</title>
+<!-- version 2026-11-25a: CAGED position numbers (E=1, D=2, C=3, A=4, G=5) shown on the shape buttons, the neck bands, the shape line and the chord cards -->
 <!-- version 2026-11-21g: bolder cluster headings in the Practice routines table -->
 <!-- version 2026-11-21f: Practice routines chosen from a table of buttons in their clusters (collapsible) instead of a drop-down -->
 <!-- version 2026-11-21e: Practice routine list grouped into clusters — Start here; Scales, notes and intervals; Triads and chord shapes; Arpeggios; Progressions and licks; Blues, bluegrass and pieces -->
@@ -599,8 +600,11 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.11.21g',date:'21 Nov 2026'};
+const SITE_VERSION={num:'2026.11.25a',date:'25 Nov 2026'};
 const ORDER = ['E','D','C','A','G'];
+// CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
+const POSN = {E:1,D:2,C:3,A:4,G:5};
+const posTxt=n=>POSN[n]?'Position '+POSN[n]:'';
 // Diagram-only notes: what a shape's picture shows beyond the voicing that is played. The D shape in major also shows the 3rd on the 6th string
 // (the thumb-over bass note, same fret as the 1st string). Playback, tab and the routines keep SHAPES as it is.
 const SHAPE_SHOW = { D:{ major:[4,null,null,null,null,null] } };
@@ -873,9 +877,9 @@ function neckView(){
       // the dashed outline marks where the copy sits; the small label is the button (so it never covers the other shapes' bands)
       const [cx,cy]=V?[W-6-pw/2,a1+12]:[(a1+a2)/2,cMax+20+a.row*22];
       o+=`<rect class="altzone" ${V?`x="10" y="${a1}" width="${W-20}" height="${a2-a1}"`:`x="${a1}" y="12" width="${a2-a1}" height="${H-26}"`} rx="6"/>`;
-      altLab+=`<g class="band alt" data-shape="${a.n}" data-reg="${a.up?'high':'low'}"><title>${a.n} shape an octave ${a.up?'up':'down'}, frets ${a.L}–${a.Hh}: click to view it there</title><rect x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" rx="9"/><text x="${cx}" y="${cy+4}" text-anchor="middle">${lab}</text></g>`; } }
+      altLab+=`<g class="band alt" data-shape="${a.n}" data-reg="${a.up?'high':'low'}"><title>${a.n} shape (${posTxt(a.n)}) an octave ${a.up?'up':'down'}, frets ${a.L}–${a.Hh}: click to view it there</title><rect x="${cx-pw/2}" y="${cy-ph/2}" width="${pw}" height="${ph}" rx="9"/><text x="${cx}" y="${cy+4}" text-anchor="middle">${lab}</text></g>`; } }
   if(state.pos!=='open') for(const n of ORDER){ const {lo,hi}=placeShape(n), on=n===state.shape, a1=lo===0?A0:A0+lo*cell, a2=A0+(hi+1)*cell;
-    o+=`<g class="band ${on?'on':''}" data-shape="${n}">${bandRect(a1,a2)}${bandTxt(a1,a2,n,on)}</g>`; }
+    o+=`<g class="band ${on?'on':''}" data-shape="${n}">${bandRect(a1,a2)}${bandTxt(a1,a2,n+' \u00b7 '+POSN[n],on)}</g>`; }
   return o+altLab+'</svg>';
 }
 
@@ -1111,7 +1115,7 @@ function cowboyView(){
       const notes=frets.map((f,si)=>f===null?null:{s:si,f,i:iv(si,f)}).filter(Boolean);
       const muted=new Set(frets.map((f,si)=>f===null?si:-1).filter(x=>x>=0));
       const cur = saved.root===root && saved.quality===q;
-      o+=`<div class="cb ${cur?'cur':''}" data-root="${root}" data-q="${q}" data-shape="${shape}">${box(0,Math.max(3,...frets.filter(f=>f!==null)),notes,muted)}<div class="nm">${nm}</div><div class="sh">${shape} shape</div></div>`;
+      o+=`<div class="cb ${cur?'cur':''}" data-root="${root}" data-q="${q}" data-shape="${shape}">${box(0,Math.max(3,...frets.filter(f=>f!==null)),notes,muted)}<div class="nm">${nm}</div><div class="sh">${shape} shape${POSN[shape]?' · Pos '+POSN[shape]:''}</div></div>`;
     }
     o+='</div>';
   }
@@ -4778,8 +4782,8 @@ function render(){ PLAYER.reg=[]; stopPlayback(); saveSettings();
   const open = state.pos==='open', cb = cowboyFor(state.root,state.quality);
   // the shape that sits at the nut for this chord is the cowboy chord: badge it, and offer a one-click jump to the open position
   const cowShape = cb?cb[3]:null;
-  document.getElementById('shapes').innerHTML = (open?'':ORDER.map(n=>`<button data-s="${n}" class="${n===state.shape?'on':''}" style="position:relative">${n}${n===cowShape?'<small style="display:block;font-size:9px;font-weight:600;color:var(--fifth);letter-spacing:0;line-height:1;margin-top:2px">cowboy</small>':''}</button>`).join('')+(cowShape?`<button data-gocow="1" title="the ${cowShape} shape played at the nut is the open ${rootName}${SUFFIX[q]}" style="border-color:var(--fifth);color:var(--fifth)">\u2192 Open (cowboy) ${rootName}${SUFFIX[q]}</button>`:'')) +
-    `<span class="hint">${rootName} ${qName} · ${open?('open position · frets 0–3'+(cb?` · ${cb[3]} shape at the nut`:'')):(state.shape+' shape · frets '+lo+'–'+hi+(hasHigh(state.shape)?(state.register==='high'?' · high octave (also at '+(lo-12)+'–'+(hi-12)+')':' · also at '+(lo+12)+'–'+(hi+12)):''))}</span>`+
+  document.getElementById('shapes').innerHTML = (open?'':ORDER.map(n=>`<button data-s="${n}" class="${n===state.shape?'on':''}" style="position:relative" title="${n} shape \u00b7 ${posTxt(n)}">${n}<small style="display:block;font-size:9px;font-weight:600;color:var(--muted);letter-spacing:0;line-height:1;margin-top:2px">Pos ${POSN[n]}</small>${n===cowShape?'<small style="display:block;font-size:9px;font-weight:600;color:var(--fifth);letter-spacing:0;line-height:1;margin-top:2px">cowboy</small>':''}</button>`).join('')+(cowShape?`<button data-gocow="1" title="the ${cowShape} shape played at the nut is the open ${rootName}${SUFFIX[q]}" style="border-color:var(--fifth);color:var(--fifth)">\u2192 Open (cowboy) ${rootName}${SUFFIX[q]}</button>`:'')) +
+    `<span class="hint">${rootName} ${qName} · ${open?('open position · frets 0–3'+(cb?` · ${cb[3]} shape at the nut`:'')):(state.shape+' shape · '+posTxt(state.shape)+' · frets '+lo+'–'+hi+(hasHigh(state.shape)?(state.register==='high'?' · high octave (also at '+(lo-12)+'–'+(hi-12)+')':' · also at '+(lo+12)+'–'+(hi+12)):''))}</span>`+
     // the chord's scale, spelled out with chord tones in their colours (root red, 3rd yellow, 5th green, 7th purple)
     (()=>{ const DEG={0:'1',1:'b2',2:'2',3:'b3',4:'3',5:'4',6:'b5',7:'5',8:'b6',9:'6',10:'b7',11:'7'}, ct=CHORD[q], nm=SCALENAME[q];
       return `<span class="scalestrip" style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap;flex-shrink:0" title="${rootName} ${nm}: chord tones coloured, other scale notes grey"><span style="font-size:13px;color:var(--muted);margin-right:4px">${rootName} ${nm}</span>${SCALE[q].map(i=>{ const c=colour(i), chordTone=ct.includes(i); return `<span style="display:inline-flex;flex-direction:column;align-items:center;min-width:30px"><span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:${chordTone?c:'var(--paper)'};color:${chordTone?'#fff':'var(--tone)'};border:2px solid ${chordTone?c:'var(--tonelight)'};font-weight:700;font-size:13px">${NOTES[(state.root+i)%12]}</span><span style="font-size:11px;color:var(--muted);margin-top:2px">${DEG[i]}</span></span>`; }).join('')}</span>`; })();
@@ -4795,7 +4799,7 @@ function render(){ PLAYER.reg=[]; stopPlayback(); saveSettings();
   const suffix = SUFFIX[q];
   const scaleName = SCALENAME[q];
   let cards = `
-    <div class="card"><h2>Chord <small>${state.pos==='open'?'open voicing':state.shape+' shape voicing'}</small></h2>${chordView(state.shape)}
+    <div class="card"><h2>Chord <small>${state.pos==='open'?'open voicing':state.shape+' shape voicing · '+posTxt(state.shape)}</small></h2>${chordView(state.shape)}
       <div class="formula"><b>${ct[0]}</b> + ${ct.slice(1).join(' + ')} = ${rootName}${suffix}</div></div>
     <div class="card"><h2>Arpeggio <small>chord tones in position</small></h2>${scaleView(state.shape,CHORD[q],'pent')}
       <div class="formula">${ct.join(' ')}</div></div>`;
@@ -4816,8 +4820,8 @@ function render(){ PLAYER.reg=[]; stopPlayback(); saveSettings();
   { const idx=ORDER.indexOf(state.shape), open=state.pos==='open', nextSh=open?state.shape:ORDER[(idx+1)%ORDER.length], prevSh=ORDER[(idx+ORDER.length-1)%ORDER.length];
     cards += `<div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center">
       <h2 style="margin:0">Move on <small>${open?'from the open chord to its CAGED shape':'through the five shapes in neck order'}</small></h2>
-      <button data-shapenav="next" style="font-size:16px;font-weight:700;padding:10px 18px">${open?'Take '+NOTES[state.root]+SUFFIX[q]+' up the neck: '+state.shape+' shape \u2192':'Next shape: '+nextSh+' \u2192'}</button>
-      ${open?'':`<button data-shapenav="prev">\u2190 Previous: ${prevSh}</button><button data-shapelinks="1" class="${state.shapeLinks?'on':''}" title="Shade the neighbouring shapes in the pentatonic and scale diagrams and ring the notes they share" style="font-size:13px">${state.shapeLinks?'\u2713 ':''}Show joining shapes</button>`}
+      <button data-shapenav="next" style="font-size:16px;font-weight:700;padding:10px 18px">${open?'Take '+NOTES[state.root]+SUFFIX[q]+' up the neck: '+state.shape+' shape \u2192':'Next shape: '+nextSh+' (Pos '+POSN[nextSh]+') \u2192'}</button>
+      ${open?'':`<button data-shapenav="prev">\u2190 Previous: ${prevSh} (Pos ${POSN[prevSh]})</button><button data-shapelinks="1" class="${state.shapeLinks?'on':''}" title="Shade the neighbouring shapes in the pentatonic and scale diagrams and ring the notes they share" style="font-size:13px">${state.shapeLinks?'\u2713 ':''}Show joining shapes</button>`}
       <small style="color:var(--muted)">${open?'same chord, same key, as a movable shape':'order '+ORDER.join(' \u2192 ')+'; after '+ORDER[ORDER.length-1]+' it wraps to '+ORDER[0]}</small></div>`; }
   if(!PENTA[q]) cards += triCards;
   document.getElementById('grid').innerHTML = cards;

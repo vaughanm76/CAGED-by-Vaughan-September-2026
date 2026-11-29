@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAGED reference</title>
+<!-- version 2026-11-29a: Guitar Daily follows Shane Theriot's Building an Effective Practice Routine: 20, 30 or 60-minute lessons (30 and 60 add Notes on the neck, Ear training and Improvise or compose blocks), each block tagged with its category, a tempo-reached box on every block that sets the next start tempo, and a this-week consistency strip (aim: 4 days) -->
 <!-- version 2026-11-25a: CAGED position numbers (E=1, D=2, C=3, A=4, G=5) shown on the shape buttons, the neck bands, the shape line and the chord cards -->
 <!-- version 2026-11-21g: bolder cluster headings in the Practice routines table -->
 <!-- version 2026-11-21f: Practice routines chosen from a table of buttons in their clusters (collapsible) instead of a drop-down -->
@@ -433,6 +434,19 @@
   .daily .gdmat ul{margin:4px 0 0;padding-left:18px}
   .daily .gdmat li{margin:2px 0;overflow-wrap:anywhere}
   .daily .gdmat small{color:var(--muted)}
+  .daily .gdlen{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+  .daily .gdlen button{font-weight:600;background:#fff}
+  .daily .gdlen button.on{background:var(--ink);color:#fff}
+  .daily .gdweek{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}
+  .daily .gdweek .dots{display:flex;gap:4px}
+  .daily .gdweek .dots span{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--panel);color:var(--muted)}
+  .daily .gdweek .dots span.on{background:var(--fifth);color:#fff}
+  .daily .gdweek .dots span.now{outline:2px solid var(--ink);outline-offset:1px}
+  .daily .gdweek .wk{color:var(--muted)}
+  .daily .gdweek .wk b{color:var(--ink)}
+  .daily .gdcat{font-size:11px;letter-spacing:.04em;color:var(--fifth);font-weight:700;margin-left:6px;text-transform:none}
+  .daily .gdbpm{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+  .daily .gdbpm input{width:58px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;color:var(--ink)}
   .daily .gdblock .mins{font-size:24px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
   .daily .gdblock .mins small{display:block;font-size:11px;font-weight:400;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
   .daily .slot{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -600,7 +614,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.11.25a',date:'25 Nov 2026'};
+const SITE_VERSION={num:'2026.11.29a',date:'29 Nov 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -2098,7 +2112,7 @@ function practiceView(){
             <li>Pick a routine from the <b>Routine</b> menu, or start a <b>Practice session</b> for a timed mix of everything.</li>
             <li>Press \u25b6 on any tab to hear it. Tempo, swing and the click are at the top of the page.</li>
             <li>The page remembers your choices between visits; <b>Home</b> resets them.</li>
-            <li>The <b>Guitar Daily</b> tab sets a 20-minute lesson for every day and keeps the list of the lessons you have completed.</li>
+            <li>The <b>Guitar Daily</b> tab sets a 20, 30 or 60-minute lesson for every day (timed blocks across technique, fretboard, chords, ear and your own ideas, after Shane Theriot) and keeps the list of the lessons you have completed.</li>
           </ol>
           <div style="margin-top:8px"><b>A good daily order</b>: neck run warm-up, 1\u20134\u20135, a pop progression, a 12-bar blues, legato, then a piece. That is what a Practice session builds for you. ${go('session','Practice session')}</div>
         </div>
@@ -4310,11 +4324,11 @@ const SESSION={ blocks:[], idx:-1, remaining:0, running:false, timer:null, total
 // ---------- daily plan link: #plan=<base64url JSON> (from the Guitar Daily page) or the short #gd=... form (from its morning email) opens the page on a ready-made session ----------
 // JSON shape: {d:'2026-10-11', t:'title', u:'https://claude.ai/... page to tick it off', b:[{m:minutes, t:'title', w:'what to do', a:{routine, root, quality, shape, bpm, popFrom, bluesFrom, legFrom, runMelodic, ppDensity, ppStart, set:{...routine options}}}]}; add &go=2 to open block 2 straight away
 const DAYPLAN={ date:'', title:'', back:'' };
-const PLAN_ROUTINES=['scales','intervals','tp','circle','p1','p2','p3','blues','pop','comp','bg','legato','neckrun','posprog','mood','bassline','tw','pentseq','trname','gt145'], PLAN_QUALS=['major','minor','dom7','maj7','min7','m7b5','dim7'];
+const PLAN_ROUTINES=['read','scales','intervals','tp','circle','p1','p2','p3','blues','pop','comp','bg','legato','neckrun','posprog','mood','bassline','tw','pentseq','trname','gt145'], PLAN_QUALS=['major','minor','dom7','maj7','min7','m7b5','dim7'];
 function planEsc(s,n){ return String(s==null?'':s).slice(0,n||160).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function planDecode(raw){ try{ let t=decodeURIComponent(raw).trim(); if(t.charAt(0)!=='{'){ t=t.replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; t=new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0))); } return JSON.parse(t); }catch(e){ return null; } }
 const GD_PAGE='https://claude.ai/artifact/Bwb94Z4uoxhxPUknp9P3JG';
-const PLAN_NAMES={scales:'Scale exercises',intervals:'Melodic intervals',tp:'Triads and pentatonics',circle:'Circle of 4ths triads',p1:'1-4-5 with licks',p2:'6ths',p3:'2-5-1 arpeggios',blues:'12-bar blues',pop:'Pop progression',comp:'Roundhouse Rag and 1-2-3-Stop',bg:'Bluegrass rhythm',legato:'Legato etude',neckrun:'Neck run',posprog:'1-4-5 in every position',mood:'Progressions by mood',bassline:'Descending bass lines',tw:'One progression, three ways',pentseq:'Pentatonic sequences',trname:'Triad names against the clock',gt145:'Major & minor 1-4-5'};
+const PLAN_NAMES={read:'Note reading',scales:'Scale exercises',intervals:'Melodic intervals',tp:'Triads and pentatonics',circle:'Circle of 4ths triads',p1:'1-4-5 with licks',p2:'6ths',p3:'2-5-1 arpeggios',blues:'12-bar blues',pop:'Pop progression',comp:'Roundhouse Rag and 1-2-3-Stop',bg:'Bluegrass rhythm',legato:'Legato etude',neckrun:'Neck run',posprog:'1-4-5 in every position',mood:'Progressions by mood',bassline:'Descending bass lines',tw:'One progression, three ways',pentseq:'Pentatonic sequences',trname:'Triad names against the clock',gt145:'Major & minor 1-4-5'};
 // the short form used in the morning email: #gd=2026-10-10;go=2;scales:m=3,root=0,quality=major,shape=E,bpm=60,t=Scale_exercise_1;legato:m=6,legFrom=49 (blocks split by ; and options by , with any other option name treated as a routine option; go=N opens block N; in a title _ is a space and ~2C a character code)
 function planFromCompact(raw){ const parts=String(raw).split(';'), d=parts.shift(), CORE=['root','quality','shape','bpm','popFrom','bluesFrom','legFrom','runMelodic','ppDensity','ppStart'];
   const b=parts.filter(x=>x&&!/^go=\d+$/.test(x)).map(seg=>{ const i=seg.indexOf(':'), a={routine:i<0?seg:seg.slice(0,i),set:{}}, blk={a};
@@ -4410,6 +4424,8 @@ const GD_POPLADDER=[['popLick','cell','basic'],['popRun','approach','basic'],['p
 const GD_BLUESLADDER=[['bluesSolo','target','box'],['bluesPass',true,false],['bluesTurn','jazz','std'],['bluesEnd','half','none'],['bluesEnd','minoriv','half']];
 const GD_WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], GD_MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const GD_LISTEN=['Sing each interval before you play it, and keep the thumb steady through the Rag.','Name the chord tone each phrase lands on, and let the bass notes ring into each other.','Say the degree numbers aloud in the scale, and land each lick on its target note on beat one.','Monday’s progression comes back one box up the neck: aim for four times round without a stop.','All five boxes today: move low to high, and keep the blues chorus in time, mistakes and all.','Let the left hand do the work in the legato, then land every chord change on its 3rd.','Keep the grip shape and move only the hand; in the bluegrass, keep the bass louder than the strum.'];
+// Shane Theriot, Building an Effective Practice Routine: timed blocks across Technique, Fretboard & theory, Scales & arpeggios, Chords & rhythm, Ear training, and Improvising & composing
+const GD_LENS=[20,30,60], GD_CAT={'Warm-up':'Technique','Notes on the neck':'Fretboard & theory','Fretboard':'Scales, triads & arpeggios','Ear training':'Ear training','Changes':'Chords & rhythm','Play':'Pieces','Improvise':'Improvising','Compose':'Composing'};
 const GD={ data:null, temp:{}, day:'', tab:'day', show:'done', limit:60, msg:'', textOpen:false, caught:'', wired:false, saveFail:false, noteTimer:null };
 
 const gdPad=n=>String(n).padStart(2,'0'), gdIso=d=>d.getFullYear()+'-'+gdPad(d.getMonth()+1)+'-'+gdPad(d.getDate());
@@ -4438,7 +4454,7 @@ function gdProg(p){ const o=JSON.parse(JSON.stringify(GD_DEF)); p=(p&&typeof p==
 // Wed scale exercise / 1-4-5 in every position / 1-4-5 licks, 6ths or 2-5-1 arpeggios / bluegrass rhythm. Thu circle of 4ths / intervals / Monday's pop progression one box up / the second bass line.
 // Fri neck run / triads and pentatonics through all five boxes / Tuesday's blues one box up / the whole Rag. Sat scale exercise / legato etude / major & minor 1-4-5 (level moves with the ratings) / 1-2-3-Stop.
 // Sun circle of 4ths in minor / 1-4-5 horizontal / one progression three ways or progressions by mood, week about / bluegrass rhythm (always in open G).
-function gdBaseline(dateS,prog){ const p=prog||GD_DEF, bpm=p.bpm||GD_DEF.bpm, d=gdDate(dateS), wd=(d.getDay()+6)%7, wk=Math.floor(gdSpan(GD_EPOCH,dateS)/7);
+function gdBaseline(dateS,prog,len){ const p=prog||GD_DEF, bpm=p.bpm||GD_DEF.bpm, d=gdDate(dateS), wd=(d.getDay()+6)%7, wk=Math.floor(gdSpan(GD_EPOCH,dateS)/7);
   const root=GD_CYCLE[gdMod(wk,12)], minorWeek=gdMod(wk,4)===3, mroot=(root+9)%12, box=GD_BOXES[wd%5], nxt=GD_BOXES[(wd+1)%5];
   const key=GD_NOTE[root]+' major', skey=minorWeek?GD_NOTE[mroot]+' minor':key, sroot=minorWeek?mroot:root, squal=minorWeek?'minor':'major';
   const warmCircle=i=>{ const cs=gdMod(wk+i,4), q=(gdMod(wk,3)===2||wd===6)?'minor':'major';
@@ -4495,22 +4511,35 @@ function gdBaseline(dateS,prog){ const p=prog||GD_DEF, bpm=p.bpm||GD_DEF.bpm, d=
   const rota=[ ()=>[warmCircle(0),fretIntervals(),chPop(false),playRag('A')], ()=>[warmNeckrun(),fretTp(false),chBlues(false),playBass(0)], ()=>[warmScales(),fretPosprog(p.ppMove),ch145(),playBluegrass()],
     ()=>[warmCircle(1),fretIntervals(),chPop(true),playBass(1)], ()=>[warmNeckrun(),fretTp(true),chBlues(true),playRag('all')], ()=>[warmScales(),fretLegato(),chGt(),play123()],
     ()=>[warmCircle(2),fretPosprog('h'),gdMod(wk,2)?chMood():chTw(),playBluegrass()] ][wd]();
-  const slots=[['a','Warm-up',3,'warm'],['b','Fretboard',6,'fret'],['c','Changes',7,'changes'],['d','Play',4,'play']];
-  const blocks=rota.map((blk,k)=>Object.assign({id:slots[k][0],slot:slots[k][1],mins:slots[k][2],bpm:Math.round(+bpm[slots[k][3]])||60},blk));
-  return {date:dateS,weekday:GD_WD[wd],week:wk,key,root,box,minutes:blocks.reduce((a,b)=>a+b.mins,0),title:`${key}, ${box} box`,coach:'',blocks}; }
+  const L=GD_LENS.includes(+len)?+len:20, M={20:[3,6,7,4],30:[4,6,8,4],60:[5,10,12,8]}[L];
+  const slots=[['a','Warm-up',M[0],'warm'],['b','Fretboard',M[1],'fret'],['c','Changes',M[2],'changes'],['d','Play',M[3],'play']];
+  let blocks=rota.map((blk,k)=>Object.assign({id:slots[k][0],slot:slots[k][1],mins:slots[k][2],bpm:Math.round(+bpm[slots[k][3]])||60},blk));
+  // the 30 and 60-minute lessons add Theriot's missing categories: notes on the neck after the warm-up, ear training (60 only) after the fretboard work, and a block of your own at the end
+  if(L>20){ const rl=[2,3,4,2,3,4,1][wd], RL={1:'Level 1, read the scale',2:'Level 2, name the note',3:'Level 3, find it on the neck',4:'Level 4, read a phrase'};
+    const notes={id:'e',slot:'Notes on the neck',mins:L===60?5:4,bpm:Math.round(+bpm.fret)||60,title:`Notes on the neck, ${RL[rl]}: ${skey}, ${box} box`,
+      how:'Say every note name aloud as you play it. Stay in the one box until the timer goes, then stop.',goal:'Every note named without counting up from the nut',apply:{routine:'read',root:sroot,quality:squal,shape:box,set:{readLevel:rl}}};
+    const ch=blocks[2], compose=wd===2||wd===5, own={id:'f',slot:compose?'Compose':'Improvise',mins:L===60?10:4,bpm:ch.bpm,title:(compose?'Compose over: ':'Improvise over: ')+String(ch.title).replace(/^Again: /,''),
+      how:compose?'Loop the same chords as the Changes block and write a four-bar melody over them. Play it twice the same way, then put it in the practice note below.':'Loop the same chords as the Changes block and improvise. Start with three notes, land each phrase on a chord tone, and leave space between phrases.',
+      goal:compose?'A four-bar tune you can play twice the same':'Eight bars of phrases that answer each other',apply:JSON.parse(JSON.stringify(ch.apply))};
+    const out=[blocks[0],notes,blocks[1]];
+    if(L===60) out.push({id:'g',slot:'Ear training',mins:10,bpm:Math.round(+bpm.fret)||60,title:`Ear training: ${skey}, ${box} box`,
+      how:'Hide the targets, press Play, sing each interval back, then find it on the neck. Last few minutes: work out two bars of a tune or solo you know by ear, with no tab.',
+      goal:'Two bars worked out by ear',apply:{routine:'intervals',root:sroot,quality:squal,shape:box,set:{ivLevel:p.ivLevel}}});
+    blocks=out.concat([blocks[2],blocks[3],own]); }
+  return {date:dateS,weekday:GD_WD[wd],week:wk,key,root,box,len:L,minutes:blocks.reduce((a,b)=>a+b.mins,0),title:`${key}, ${box} box`,coach:'',blocks}; }
 
 // ---- what this browser remembers: {since, prog, advAt, days:{date:{plan, log:{blockId:{done,feel,at}}, note}}} ----
 function gdLoad(){ if(GD.data) return GD.data; let d=null; try{ d=JSON.parse(localStorage.getItem(GD_STORE)||'null'); }catch(e){ d=null; }
-  if(!d||typeof d!=='object'||!d.days||typeof d.days!=='object'||Array.isArray(d.days)) d={v:1,since:gdToday(),prog:null,advAt:'',progAt:'',days:{}};
-  if(!gdValid(d.since)) d.since=gdToday(); if(typeof d.advAt!=='string') d.advAt=''; if(typeof d.progAt!=='string') d.progAt=''; d.prog=gdProg(d.prog);
+  if(!d||typeof d!=='object'||!d.days||typeof d.days!=='object'||Array.isArray(d.days)) d={v:1,since:gdToday(),prog:null,advAt:'',progAt:'',len:20,days:{}};
+  if(!gdValid(d.since)) d.since=gdToday(); if(typeof d.advAt!=='string') d.advAt=''; if(typeof d.progAt!=='string') d.progAt=''; if(!GD_LENS.includes(+d.len)) d.len=20; else d.len=+d.len; d.prog=gdProg(d.prog);
   for(const k of Object.keys(d.days)){ const r=d.days[k]; if(!gdValid(k)||!r||typeof r!=='object'||!r.plan||!Array.isArray(r.plan.blocks)) delete d.days[k]; else { if(!r.log||typeof r.log!=='object') r.log={}; if(typeof r.note!=='string') r.note=''; } }
   GD.data=d; return d; }
 function gdSave(){ try{ localStorage.setItem(GD_STORE,JSON.stringify(GD.data)); GD.saveFail=false; }catch(e){ GD.saveFail=true; } }
-function gdState(rec,b){ const l=rec&&rec.log&&rec.log[b.id]; return {done:!!(l&&l.done),feel:(l&&l.done&&['hard','right','easy'].includes(l.feel))?l.feel:''}; }
+function gdState(rec,b){ const l=rec&&rec.log&&rec.log[b.id]; return {done:!!(l&&l.done),feel:(l&&l.done&&['hard','right','easy'].includes(l.feel))?l.feel:'',bpm:(l&&l.done&&+l.bpm)||0}; }
 
 // once a day, before today's lesson is made: move the levels, techniques and tempos on from the ratings given since the last time
 function gdAdvance(d,today){ const p=d.prog, since=d.advAt||'', notes=[], played=[];
-  Object.keys(d.days).forEach(date=>{ const rec=d.days[date]; (rec.plan.blocks||[]).forEach((b,k)=>{ const l=rec.log[b.id]; if(l&&l.done) played.push({date,k,b,feel:l.feel||'',at:String(l.at||'')}); }); });
+  Object.keys(d.days).forEach(date=>{ const rec=d.days[date]; (rec.plan.blocks||[]).forEach((b,k)=>{ const l=rec.log[b.id]; if(l&&l.done) played.push({date,k,b,feel:l.feel||'',bpm:l.bpm||0,at:String(l.at||'')}); }); });
   played.sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:y.k-x.k);   // most recent first
   const last2=r=>played.filter(x=>(x.b.apply||{}).routine===r).slice(0,2), fresh=l=>l.some(x=>x.at>since), both=(l,f)=>l.length===2&&l.every(x=>x.feel===f);
   const level=(key,r,lo,hi,say)=>{ const l=last2(r); if(!fresh(l)) return; if(both(l,'easy')&&p[key]<hi){ p[key]++; notes.push(say(p[key],true)); } else if(both(l,'hard')&&p[key]>lo){ p[key]--; notes.push(say(p[key],false)); } };
@@ -4525,14 +4554,15 @@ function gdAdvance(d,today){ const p=d.prog, since=d.advAt||'', notes=[], played
     if(both(l,'easy')&&p[stepKey]<steps.length&&(!held||gdSpan(held,today)>=14)){ const s=steps[p[stepKey]]; p[s[0]]=s[1]; p[stepKey]++; p.techSince[r]=today; notes.push(`A new technique joins the ${name}.`); }
     else if(both(l,'hard')&&p[stepKey]>0){ p[stepKey]--; const s=steps[p[stepKey]]; p[s[0]]=s[2]; notes.push(`The ${name} drops its newest technique for now.`); } };
   ladder('pop',GD_POPLADDER,'popStep','pop progression'); ladder('blues',GD_BLUESLADDER,'bluesStep','blues');
-  [['Warm-up','warm'],['Fretboard','fret'],['Changes','changes'],['Play','play']].forEach(([slot,key])=>{ const x=played.find(q=>q.b.slot===slot&&q.at>since); if(!x||(x.feel!=='easy'&&x.feel!=='hard')) return;
-    const was=p.bpm[key], now=Math.min(120,Math.max(46,was+(x.feel==='easy'?4:-6))); if(now!==was){ p.bpm[key]=now; notes.push(`${slot} tempo ${now>was?'up':'down'} to ${now}.`); } });
+  [['Warm-up','warm'],['Fretboard','fret'],['Changes','changes'],['Play','play']].forEach(([slot,key])=>{ const x=played.find(q=>q.b.slot===slot&&q.at>since); if(!x) return; const hit=Math.round(+x.bpm)||0; if(!hit&&x.feel!=='easy'&&x.feel!=='hard') return;
+    // the tempo you logged is where the next one starts; the rating then nudges it up or down
+    const was=p.bpm[key], base=hit?Math.min(120,Math.max(46,hit)):was, now=Math.min(120,Math.max(46,base+(x.feel==='easy'?4:x.feel==='hard'?-6:0))); if(now!==was){ p.bpm[key]=now; notes.push(`${slot} tempo ${now>was?'up':'down'} to ${now}${hit?` (you logged ${hit})`:''}.`); } });
   d.advAt=new Date().toISOString(); if(notes.length) d.progAt=d.advAt; return notes; }
 
 // the lesson for one date. If two or more of the day before's blocks were rated hard, the hardest comes back as the last block, 6 slower.
-function gdPlanFor(date,d,notes){ const plan=gdBaseline(date,d.prog), y=d.days[gdAdd(date,-1)], say=[];
+function gdPlanFor(date,d,notes){ const plan=gdBaseline(date,d.prog,d.len), y=d.days[gdAdd(date,-1)], say=[];
   if(y&&y.plan){ const hard=(y.plan.blocks||[]).filter(b=>gdState(y,b).feel==='hard');
-    if(hard.length>=2&&plan.blocks.length){ const w=hard.slice().sort((a,b)=>(+b.mins||0)-(+a.mins||0))[0], bpm=Math.max(46,(Math.round(+w.bpm)||60)-6), k=plan.blocks.length-1, last=plan.blocks[k], t=String(w.title||'').replace(/^Again: /,'');
+    if(hard.length>=2&&plan.blocks.length){ const w=hard.slice().sort((a,b)=>(+b.mins||0)-(+a.mins||0))[0], bpm=Math.max(46,(Math.round(+w.bpm)||60)-6), k=Math.max(0,plan.blocks.findIndex(b=>b.id==='d')), last=plan.blocks[k], t=String(w.title||'').replace(/^Again: /,'');
       plan.blocks[k]={id:last.id,slot:last.slot,mins:last.mins,bpm,title:'Again: '+t,how:w.how,goal:w.goal,apply:JSON.parse(JSON.stringify(w.apply||{}))};
       say.push(`Two of yesterday’s blocks were hard, so “${t}” comes back at ${bpm}.`); } }
   const wd=(gdDate(date).getDay()+6)%7, parts=say.concat(notes||[]); let coach='';
@@ -4549,9 +4579,12 @@ function gdCatchUp(){ const d=gdLoad(), t=gdToday(); if(GD.caught===t) return; G
 function gdDay(date,keep){ const d=gdLoad(); if(d.days[date]) return d.days[date]; let rec=GD.temp[date]; if(!rec) rec=GD.temp[date]={plan:gdPlanFor(date,d,null),log:{},note:''};
   if(keep){ d.days[date]=rec; delete GD.temp[date]; } return rec; }
 function gdTick(date,k,fn){ const rec=gdDay(date,true), b=(rec.plan.blocks||[])[k]; if(!b) return; const cur=Object.assign({done:false,feel:''},rec.log[b.id]); fn(cur);
-  if(!cur.done) delete rec.log[b.id]; else { if(!['hard','right','easy'].includes(cur.feel)) cur.feel=''; cur.at=new Date().toISOString(); rec.log[b.id]={done:true,feel:cur.feel,at:cur.at}; } gdSave(); }
+  if(!cur.done) delete rec.log[b.id]; else { if(!['hard','right','easy'].includes(cur.feel)) cur.feel=''; cur.at=new Date().toISOString(); const hit=Math.round(+cur.bpm); rec.log[b.id]={done:true,feel:cur.feel,at:cur.at}; if(hit>=30&&hit<=240) rec.log[b.id].bpm=hit; } gdSave(); }
 // the timer ran a block to its end, or Done was pressed on the timer bar
 function gdMark(date,k){ if(!gdValid(date)) return; gdTick(date,k,c=>{ c.done=true; }); }
+function gdSetLen(n){ const d=gdLoad(), t=gdToday(); if(!GD_LENS.includes(n)||d.len===n) return; d.len=n; d.progAt=d.progAt||'';
+  const rec=d.days[t]; if(rec){ const coach=rec.plan.coach, ids=new Set(); rec.plan=gdPlanFor(t,d,null); if(coach) rec.plan.coach=coach; (rec.plan.blocks||[]).forEach(b=>ids.add(b.id)); Object.keys(rec.log).forEach(id=>{ if(!ids.has(id)) delete rec.log[id]; }); }
+  delete GD.temp[t]; gdSave(); if(SESSION.daily===t&&!SESSION.running) SESSION.daily=''; }
 function gdBack(date){ state.section='daily'; GD.day=date; GD.tab='day'; render(); const t=document.getElementById('daily'); if(t&&t.scrollIntoView) t.scrollIntoView({block:'start'}); }
 
 // hand the day's blocks to the practice session, so the timer, the Go buttons and the bar at the foot of the screen all work on them
@@ -4564,7 +4597,7 @@ function gdLoadSession(date,force){ if(!force&&SESSION.daily===date&&SESSION.blo
 function gdFromLink(day,hash,raw){ const t=gdToday(); let date=day==='today'?t:day; if(!gdValid(date)||date<'2020-01-01') return null; if(date>t) date=t;
   gdCatchUp(); { const mat=gdRefs(raw); if(mat.length){ const rec=gdDay(date,true); rec.mat=mat; gdSave(); } }
   GD.day=date; GD.tab=/(^|;)list(;|$)/.test(String(raw||''))?'done':'day'; gdLoadSession(date,true); state.section='daily';
-  const g=/[#&;]go=(\d+)/.exec(hash||''); return {go:g?+g[1]:0,daily:true}; }
+  const g=/[#&;]go=(\d+)/.exec(hash||''); let go=g?+g[1]:0; if(go>=1&&go<=4){ const i=(gdDay(date).plan.blocks||[]).findIndex(b=>b.id==='abcd'[go-1]); if(i>=0) go=i+1; } return {go,daily:true}; }
 
 // the extra morning email adds the day's study material by name only (the PDFs stay in Matt's Drive): ref:k=w|s|g,t=<title>,f=<where it is kept>, one segment each; w = warm-up, s = skills, g = songs
 function gdRefTxt(v,n){ let tx=String(v||'').replace(/_/g,' '); try{ tx=decodeURIComponent(tx.replace(/%/g,'%25').replace(/~([0-9A-Fa-f]{2})/g,'%$1')); }catch(e){} return tx.replace(/\s+/g,' ').trim().slice(0,n); }
@@ -4574,14 +4607,14 @@ function gdRefs(raw){ const out=[]; String(raw||'').split(';').forEach(seg=>{ if
 function gdCleanMat(m){ return Array.isArray(m)?m.slice(0,8).filter(x=>x&&typeof x==='object'&&x.t).map(x=>({k:['w','s','g'].includes(x.k)?x.k:'s',t:String(x.t).slice(0,120),f:String(x.f||'').slice(0,160)})):[]; }
 
 // ---- moving the history between devices ----
-function gdCleanDay(r){ if(!r||typeof r!=='object'||!r.plan||!Array.isArray(r.plan.blocks)||!r.plan.blocks.length||r.plan.blocks.length>6) return null;
+function gdCleanDay(r){ if(!r||typeof r!=='object'||!r.plan||!Array.isArray(r.plan.blocks)||!r.plan.blocks.length||r.plan.blocks.length>8) return null;
   const str=(v,n)=>String(v==null?'':v).slice(0,n), blocks=[];
   for(const b of r.plan.blocks){ if(!b||typeof b!=='object'||!/^[a-z0-9]{1,4}$/.test(String(b.id))) return null; const ok=planBlock({m:b.mins,t:'x',a:Object.assign({},b.apply,{bpm:b.bpm})}); if(!ok) return null;
     const ap=Object.assign({},ok.apply), bpm=ap.bpm; delete ap.bpm; blocks.push({id:String(b.id),slot:str(b.slot,20),mins:ok.mins,bpm:bpm||60,title:str(b.title,120),how:str(b.how,400),goal:str(b.goal,200),apply:ap}); }
-  const log={}; if(r.log&&typeof r.log==='object') for(const b of blocks){ const l=r.log[b.id]; if(l&&l.done) log[b.id]={done:true,feel:['hard','right','easy'].includes(l.feel)?l.feel:'',at:/^[\d\-T:.Z+]{10,35}$/.test(String(l.at))?String(l.at):''}; }
+  const log={}; if(r.log&&typeof r.log==='object') for(const b of blocks){ const l=r.log[b.id]; if(l&&l.done){ log[b.id]={done:true,feel:['hard','right','easy'].includes(l.feel)?l.feel:'',at:/^[\d\-T:.Z+]{10,35}$/.test(String(l.at))?String(l.at):''}; const hit=Math.round(+l.bpm); if(hit>=30&&hit<=240) log[b.id].bpm=hit; } }
   const pl=r.plan; return {plan:{date:str(pl.date,10),weekday:str(pl.weekday,3),week:Math.round(+pl.week)||0,key:str(pl.key,20),root:Math.round(+pl.root)||0,box:str(pl.box,2),minutes:blocks.reduce((a,b)=>a+b.mins,0),title:str(pl.title,60),coach:str(pl.coach,240),blocks},log,note:str(r.note,600),mat:gdCleanMat(r.mat)}; }
 function gdExport(){ const d=gdLoad(), t=gdToday(), days={}; for(const k of Object.keys(d.days).sort()){ const r=d.days[k]; if(k===t||Object.keys(r.log).length||r.note) days[k]=r; }
-  return {app:'caged-guitar-daily',v:1,exported:new Date().toISOString(),since:d.since,advAt:d.advAt,progAt:d.progAt,prog:d.prog,days}; }
+  return {app:'caged-guitar-daily',v:1,exported:new Date().toISOString(),since:d.since,advAt:d.advAt,progAt:d.progAt,prog:d.prog,len:d.len,days}; }
 function gdImport(text){ let o=null; try{ o=JSON.parse(String(text).trim()); }catch(e){ o=null; }
   if(!o||typeof o!=='object'||o.app!=='caged-guitar-daily'||!o.days||typeof o.days!=='object') return 'That is not a Guitar Daily history. Nothing was changed.';
   const d=gdLoad(), had=gdCount(d,'9999-12-31'); let added=0, merged=0;
@@ -4591,7 +4624,7 @@ function gdImport(text){ let o=null; try{ o=JSON.parse(String(text).trim()); }ca
     if(!cur.note&&inc.note){ cur.note=inc.note; ch=true; } if(ch) merged++; }
   if(gdValid(o.since)&&o.since<d.since&&gdSpan(o.since,d.since)<=400) d.since=o.since;
   // the levels and tempos come from whichever device changed them last (or from the import, when this device had no ticks of its own)
-  if(o.prog&&typeof o.prog==='object'&&(String(o.progAt||'')>d.progAt||(!had&&gdCount(d,'9999-12-31')>0))){ d.prog=gdProg(o.prog); d.progAt=typeof o.progAt==='string'?o.progAt.slice(0,35):''; if(typeof o.advAt==='string'&&o.advAt) d.advAt=o.advAt.slice(0,35); }
+  if(o.prog&&typeof o.prog==='object'&&(String(o.progAt||'')>d.progAt||(!had&&gdCount(d,'9999-12-31')>0))){ d.prog=gdProg(o.prog); if(GD_LENS.includes(+o.len)) d.len=+o.len; d.progAt=typeof o.progAt==='string'?o.progAt.slice(0,35):''; if(typeof o.advAt==='string'&&o.advAt) d.advAt=o.advAt.slice(0,35); }
   gdSave(); GD.caught=''; GD.temp={};
   return `Imported: ${added} day${added===1?'':'s'} added, ${merged} merged with what was already here.`; }
 function gdExportFile(){ try{ const blob=new Blob([JSON.stringify(gdExport())],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='guitar-daily-'+gdToday()+'.json';
@@ -4600,20 +4633,28 @@ function gdExportFile(){ try{ const blob=new Blob([JSON.stringify(gdExport())],{
 // ---- the tab ----
 window.addEventListener('storage',e=>{ if(e.key!==GD_STORE) return; GD.data=null; GD.temp={}; GD.caught=''; if(state.section==='daily') dailyView(); });
 function gdCount(d,t){ let n=0; for(const k of Object.keys(d.days)) if(k<=t){ const r=d.days[k]; (r.plan.blocks||[]).forEach(b=>{ if(gdState(r,b).done) n++; }); } return n; }
+// Theriot: four days of 20-30 minutes in a week beats one long session. The week (Mon-Sun) of the day on show, with the days that have a tick.
+function gdWeekHtml(d,date,t){ const wd=(gdDate(date).getDay()+6)%7, mon=gdAdd(date,-wd); let days=0, mins=0; const dots=GD_WD.map((nm,i)=>{ const ds=gdAdd(mon,i), r=d.days[ds]; let m=0;
+    if(r&&ds<=t) (r.plan.blocks||[]).forEach(b=>{ if(gdState(r,b).done) m+=(+b.mins||0); }); if(m){ days++; mins+=m; }
+    return `<span class="${m?'on':''}${ds===t?' now':''}" title="${gdEsc(gdLabel(ds))}${m?`: ${m} min`:''}">${nm.charAt(0)}</span>`; }).join('');
+  return `<div class="gdweek"><span class="dots" aria-label="Days practised this week">${dots}</span><span class="wk">This week: <b>${days} of 4</b> days${days>=4?' ✓':''} · <b>${mins}</b> min</span></div>`; }
 function gdDayHtml(d,t){ const date=GD.day, rec=gdDay(date), plan=rec.plan||{blocks:[]}, blocks=plan.blocks||[];
   const n=blocks.filter(b=>gdState(rec,b).done).length, mins=blocks.reduce((a,b)=>a+(+b.mins||0),0);
   let h=`<div class="gdcard"><div class="gdnav"><button data-gdday="-1" title="The day before" aria-label="The day before" ${date>d.since?'':'disabled'}>◀</button><span class="when">${gdEsc(gdLabel(date))}</span>${date===t?'<span class="tag">today</span>':''}<button data-gdday="1" title="The day after" aria-label="The day after" ${date<t?'':'disabled'}>▶</button>${date!==t?'<button data-gdday="today">Back to today</button>':''}</div>
     <div class="gdtitle">${gdEsc(plan.title||'Practice session')}</div><div class="gdsub">${mins} min · ${n} of ${blocks.length} done</div>
     ${plan.coach?`<p class="gdcoach">${gdEsc(plan.coach)}</p>`:''}
+    ${date===t?`<div class="gdlen" role="group" aria-label="Lesson length"><span>Length</span>${GD_LENS.map(n=>`<button data-gdlen="${n}" class="${d.len===n?'on':''}" aria-pressed="${d.len===n}">${n} min</button>`).join('')}<span>${d.len===20?'four blocks':d.len===30?'adds notes on the neck and a block to improvise or compose':'adds notes on the neck, ear training and a block to improvise or compose'}</span></div>`:''}
+    ${gdWeekHtml(d,date,t)}
     <div class="gdacts"><button class="gdstart" data-gdstart="1">▶ Start the ${mins}-minute session</button><span class="gdhint">The timer opens each lesson in turn. Done on the timer bar ticks a block off, and so does letting its time run out.</span></div>`;
-  const STG={'Warm-up':1,'Fretboard':2,'Changes':2,'Play':3}, STN={1:'1 · Warm-up',2:'2 · Skills',3:'3 · Songs'}, MK={1:'w',2:'s',3:'g'}, mat=gdCleanMat(rec.mat);
+  const STG={'Warm-up':1,'Notes on the neck':2,'Fretboard':2,'Ear training':2,'Changes':2,'Play':3,'Improvise':3,'Compose':3}, STN={1:'1 · Warm-up',2:'2 · Skills',3:'3 · Songs and your own ideas'}, MK={1:'w',2:'s',3:'g'}, mat=gdCleanMat(rec.mat);
   const stg=b=>STG[b.slot]||2, matHtml=n=>{ const m=mat.filter(x=>x.k===MK[n]); return m.length?`<div class="gdmat"><b>Also today</b> <small>from your lesson library, linked in the Guitar Daily extra email</small><ul>${m.map(x=>`<li>${gdEsc(x.t)}${x.f?` <small>· ${gdEsc(x.f)}</small>`:''}</li>`).join('')}</ul></div>`:''; };
   h+=blocks.map((b,k)=>{ const s=gdState(rec,b), n=stg(b), first=k===0||stg(blocks[k-1])!==n, last=k===blocks.length-1||stg(blocks[k+1])!==n;
     return (first?`<div class="gdstage">${STN[n]}</div>`:'')+`<div class="gdblock${s.done?' isdone':''}"><div class="mins">${gdEsc(b.mins)}<small>min</small></div><div>
-      <div class="slot">${gdEsc(b.slot||('Block '+(k+1)))}</div><div class="t">${gdEsc(b.title)}</div><p>${gdEsc(b.how)}</p>
+      <div class="slot">${gdEsc(b.slot||('Block '+(k+1)))}${GD_CAT[b.slot]&&GD_CAT[b.slot]!==b.slot?`<span class="gdcat">${gdEsc(GD_CAT[b.slot])}</span>`:''}</div><div class="t">${gdEsc(b.title)}</div><p>${gdEsc(b.how)}</p>
       <p class="goal">${b.goal?`<b>Goal</b> ${gdEsc(b.goal)}`:''}${b.goal&&b.bpm?' · ':''}${b.bpm?`♩ = ${gdEsc(b.bpm)}`:''}</p>
       <div class="gdacts"><button class="gdopen" data-gdopen="${k}">Open this lesson →</button><button class="gdtick${s.done?' on':''}" data-gddone="${k}" aria-pressed="${s.done}">✓ Done</button>
-        <span class="gdfeel" role="group" aria-label="How it felt">${[['hard','Hard'],['right','About right'],['easy','Easy']].map(([v,nm])=>`<button data-gdfeel="${v}" data-k="${k}" class="${s.feel===v?'on':''}" aria-pressed="${s.feel===v}">${nm}</button>`).join('')}</span></div>
+        <span class="gdfeel" role="group" aria-label="How it felt">${[['hard','Hard'],['right','About right'],['easy','Easy']].map(([v,nm])=>`<button data-gdfeel="${v}" data-k="${k}" class="${s.feel===v?'on':''}" aria-pressed="${s.feel===v}">${nm}</button>`).join('')}</span>
+        <label class="gdbpm" title="The metronome setting you played this block at cleanly. It ticks the block off, and the next lesson's block starts from it.">♩ reached <input type="number" inputmode="numeric" min="30" max="240" step="1" data-gdbpm="${k}" value="${s.bpm||''}" placeholder="${gdEsc(b.bpm||'')}"></label></div>
     </div></div>`+(last?matHtml(n):''); }).join('');
   return h+`</div><div class="gdcard"><label for="gdNote"><b>Practice note for this day</b> <small>for your own use; kept in this browser</small></label><textarea id="gdNote" maxlength="600" placeholder="What felt slow, what to come back to, a tune you are working on…"></textarea></div>`; }
 function gdDoneHtml(d,t){ const want=GD.show==='done', FEEL={hard:'hard',right:'about right',easy:'easy'}, all=Object.keys(d.days).filter(k=>k<=t).sort().reverse(); let lessons=0, mins=0, nd=0, shown=0, list='';
@@ -4621,7 +4662,7 @@ function gdDoneHtml(d,t){ const want=GD.show==='done', FEEL={hard:'hard',right:'
     const m=rows.reduce((a,r)=>a+(+r.b.mins||0),0); nd++; lessons+=rows.length; mins+=m; if(nd>GD.limit) return; shown++;
     list+=`<div class="gdday"><div class="gddayh"><button data-gdgo="${date}" title="Open ${gdEsc(gdLabel(date))}">${gdEsc(gdLabel(date))}</button><span class="dt">${gdEsc(rec.plan.title||'')}</span><span class="c">${rows.length} of ${blocks.length} · ${m} min</span></div>`+
       rows.map(r=>`<div class="gdrow"><span class="slot">${gdEsc(r.b.slot||('Block '+(r.k+1)))}</span><span class="rt">${gdEsc(r.b.title)}</span>`+
-        (want?`<span class="gdchip ${FEEL[r.s.feel]?r.s.feel:'ok'}">${FEEL[r.s.feel]||'done'}</span>`:'<span class="gdchip">not played</span>')+`<button class="op" data-gdat="${date}|${r.k}">Open →</button></div>`).join('')+`</div>`; });
+        (want?`<span class="gdchip ${FEEL[r.s.feel]?r.s.feel:'ok'}">${FEEL[r.s.feel]||'done'}${r.s.bpm?` · ♩ ${r.s.bpm}`:''}</span>`:'<span class="gdchip">not played</span>')+`<button class="op" data-gdat="${date}|${r.k}">Open →</button></div>`).join('')+`</div>`; });
   const s=n=>n===1?'':'s';
   let h=`<div class="gdcard"><p class="gdsum">`+(lessons?(want?`<b>${lessons}</b> lesson${s(lessons)} ticked off over <b>${nd}</b> day${s(nd)}, <b>${mins}</b> min of practice. Press a date to open that day.`
       :`<b>${lessons}</b> lesson${s(lessons)} set and not ticked off, <b>${mins}</b> min. Press a date to open that day and tick them off late.`):(want?'The lessons you tick off are listed here, newest first.':'Lessons that were set and not played are listed here.'))+`</p>
@@ -4647,6 +4688,7 @@ function gdWire(el){ if(GD.wired) return; GD.wired=true;
     else if(ds.gdopen!==undefined){ gdLoadSession(GD.day,false); const blk=SESSION.blocks[+ds.gdopen]; if(blk) applyBlock(blk); }
     else if(ds.gddone!==undefined){ gdTick(GD.day,+ds.gddone,c=>{ c.done=!c.done; }); dailyView(); }
     else if(ds.gdfeel){ gdTick(GD.day,+ds.k,c=>{ c.feel=c.feel===ds.gdfeel?'':ds.gdfeel; c.done=true; }); dailyView(); }
+    else if(ds.gdlen){ gdSetLen(+ds.gdlen); dailyView(); }
     else if(ds.gdshow){ GD.show=ds.gdshow; dailyView(); }
     else if(ds.gdgo){ if(gdValid(ds.gdgo)){ GD.day=ds.gdgo; GD.tab='day'; dailyView(); el.scrollIntoView({block:'start'}); } }
     else if(ds.gdat){ const at=ds.gdat.split('|'); if(gdValid(at[0])){ gdLoadSession(at[0],false); const blk=SESSION.blocks[+at[1]]; if(blk) applyBlock(blk); } }
@@ -4658,11 +4700,13 @@ function gdWire(el){ if(GD.wired) return; GD.wired=true;
   el.addEventListener('toggle',e=>{ if(e.target.id==='gdText') GD.textOpen=e.target.open; },true);
   el.addEventListener('input',e=>{ if(e.target.id!=='gdNote') return; const date=GD.day, v=e.target.value.slice(0,600); if(GD.noteTimer) clearTimeout(GD.noteTimer);
     GD.noteTimer=setTimeout(()=>{ if(!v&&!gdLoad().days[date]) return; gdDay(date,true).note=v; gdSave(); },400); });
+  el.addEventListener('change',e=>{ const bi=e.target.dataset&&e.target.dataset.gdbpm; if(bi===undefined) return; const v=Math.round(+e.target.value);
+    gdTick(GD.day,+bi,c=>{ if(v>=30&&v<=240){ c.bpm=v; c.done=true; } else c.bpm=0; }); dailyView(); });
   el.addEventListener('change',e=>{ if(e.target.id!=='gdFile'||!e.target.files||!e.target.files[0]) return; const f=e.target.files[0];
     if(f.size>5e6){ GD.msg='That file is too large to be a Guitar Daily history.'; dailyView(); return; }
     const rd=new FileReader(); rd.onload=()=>{ GD.msg=gdImport(String(rd.result||'')); dailyView(); }; rd.onerror=()=>{ GD.msg='The file could not be read.'; dailyView(); }; rd.readAsText(f); }); }
 function dailyView(){ const el=document.getElementById('daily'); if(!el) return; gdWire(el); gdCatchUp(); const d=gdLoad(), t=gdToday(); if(!gdValid(GD.day)||GD.day>t) GD.day=t;
-  let h=`<h2>Guitar Daily <small>a 20-minute lesson for every day, built from this site</small></h2>
+  let h=`<h2>Guitar Daily <small>a 20, 30 or 60-minute lesson every day, built from this site</small></h2>
     <div class="gdtabs"><button data-gdtab="day" class="${GD.tab==='day'?'on':''}">Daily lesson</button><button data-gdtab="done" class="${GD.tab==='done'?'on':''}">Completed lessons <b>${gdCount(d,t)}</b></button><button data-gdtab="move" class="${GD.tab==='move'?'on':''}">Other devices</button></div>`;
   if(GD.saveFail) h+=`<p class="gdwarn">This browser is not saving your ticks (a private window, or storage is switched off). They will be lost when the page closes.</p>`;
   h+=GD.tab==='done'?gdDoneHtml(d,t):GD.tab==='move'?gdMoveHtml(d,t):gdDayHtml(d,t);

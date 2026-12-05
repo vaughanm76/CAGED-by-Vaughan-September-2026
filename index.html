@@ -626,7 +626,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.05h',date:'5 Dec 2026'};
+const SITE_VERSION={num:'2026.12.05i',date:'5 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -4705,7 +4705,7 @@ function gdDayHtml(d,t){ const date=GD.day, rec=gdDay(date), plan=rec.plan||{blo
     ${gdWeekHtml(d,date,t)}
     <div class="gdacts"><button class="gdstart" data-gdstart="1">▶ Start the ${mins}-minute session</button><span class="gdhint">The timer opens each lesson in turn. Done on the timer bar ticks a block off, and so does letting its time run out.</span></div>`;
   const STG={'Warm-up':1,'Notes on the neck':2,'Fretboard':2,'Ear training':2,'Changes':2,'Play':3,'Improvise':3,'Compose':3,'Scales':2,'Pentatonics':2,'Triads':2,'Arpeggios':2,'Neck run':2,'Songs':3}, STN={1:'1 · Warm-up',2:gdIsV2(date)?'1 · In the position':'2 · Skills',3:gdIsV2(date)?'2 · Songs':'3 · Songs and your own ideas'}, SONGS=gdSongs(date), MK={1:'w',2:'s',3:'g'}, mat=gdCleanMat(rec.mat);
-  const stg=b=>STG[b.slot]||2, matHtml=n=>{ const m=mat.filter(x=>x.k===MK[n]); return m.length?`<div class="gdmat"><b>Also today</b> <small>from your lesson library, linked in the Guitar Daily extra email</small><ul>${m.map(x=>`<li>${gdEsc(x.t)}${x.f?` <small>· ${gdEsc(x.f)}</small>`:''}</li>`).join('')}</ul></div>`:''; };
+  const stg=b=>STG[b.slot]||2, matHtml=n=>{ const m=mat.filter(x=>x.k===MK[n]); return m.length?`<div class="gdmat"><b>Also today</b> <small>from your lesson library, Drive links in this morning’s Guitar Daily email</small><ul>${m.map(x=>`<li>${gdEsc(x.t)}${x.f?` <small>· ${gdEsc(x.f)}</small>`:''}</li>`).join('')}</ul></div>`:''; };
   h+=blocks.map((b,k)=>{ const s=gdState(rec,b), n=stg(b), first=k===0||stg(blocks[k-1])!==n, last=k===blocks.length-1||stg(blocks[k+1])!==n;
     return (first?`<div class="gdstage">${STN[n]}</div>`:'')+`<div class="gdblock${s.done?' isdone':''}"><div class="mins">${gdEsc(b.mins)}<small>min</small></div><div>
       <div class="slot">${gdEsc(b.slot||('Block '+(k+1)))}${GD_CAT[b.slot]&&GD_CAT[b.slot]!==b.slot?`<span class="gdcat">${gdEsc(GD_CAT[b.slot])}</span>`:''}</div><div class="t">${gdEsc(b.title)}</div><p>${gdEsc(b.how)}</p>${b.slot==='Songs'&&SONGS.length?`<ul class="gdsongs">${SONGS.map((x,j)=>`<li><button data-gdsong="${j}">${gdEsc(x.t)} →</button></li>`).join('')}</ul>`:''}

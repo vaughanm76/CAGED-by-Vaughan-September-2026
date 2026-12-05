@@ -636,7 +636,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.05o',date:'5 Dec 2026'};
+const SITE_VERSION={num:'2026.12.05p',date:'5 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -2250,11 +2250,8 @@ function practiceView(){
     h+=`<p class="note">Every pentatonic box has the triad sitting inside it: three chord tones are the fixed points, the other two notes are the passing notes between them. Eighth notes at a comfortable tempo, no pause at a shape boundary \u2014 if a shift causes a hiccup, that is the bar to loop. Chord tones are labelled R, 3, 5 under the tab.</p>`;
     // 1. triad inside the box, all five
     const tpSel=state.tpShape, selShapes=tpSel==='all'?shapes:shapes.filter(x=>x.sh===tpSel);
-    h+=`<div class="lick" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span><b>1. Triad inside the box</b> \u2014 arpeggio up, then the box up; then descend both; then alternate bar by bar</span><label style="margin-left:auto;font-weight:400">Shape <select id="tpShapeSel">${[['all','All five'],...shapes.map(x=>[x.sh,x.sh+' shape \u00b7 '+rangeTxt(x.w)])].map(([v,l])=>`<option value="${v}" ${tpSel===v?'selected':''}>${l}</option>`).join('')}</select></label></div>`;
-    for(const x of selShapes){ const ev=[...x.arp.map(n=>E(n,degOf(n))),{rest:true},...x.pent.map(n=>E(n,degOf(n)))];
-      h+=`<div class="lick">${x.sh} shape <span style="color:var(--muted);font-weight:400">\u00b7 ${rangeTxt(x.w)}</span></div><div class="tabwrap">${tabSvg(ev,[{at:0,name:'triad'},{at:x.arp.length+1,name:'box'}])}</div>`; }
     // 2. the triad as a melody: broken chord, pentatonic answer, enclosure of the root, land on the chord
-    h+=`<div class="lick" style="margin-top:14px"><b>2. Triad as a melody</b> \u2014 the close triad on the top three strings in each box, but played as a line: break the chord (low \u2192 high \u2192 middle), answer it with a pentatonic phrase that leaves from the top note and steps down to a chord tone, approach the root from the pentatonic note below it, then strum the triad to land. Four bars; the second and third are where the box notes earn their keep.</div>`;
+    h+=`<div class="lick" style="margin-top:10px"><label style="float:right;margin-left:12px;font-weight:400">Shape <select id="tpShapeSel">${[['all','All five'],...shapes.map(x=>[x.sh,x.sh+' shape \u00b7 '+rangeTxt(x.w)])].map(([v,l])=>`<option value="${v}" ${tpSel===v?'selected':''}>${l}</option>`).join('')}</select></label><b>1. Triad as a melody</b> \u2014 the close triad on the top three strings in each box, but played as a line: break the chord (low \u2192 high \u2192 middle), answer it with a pentatonic phrase that leaves from the top note and steps down to a chord tone, approach the root from the pentatonic note below it, then strum the triad to land. Four bars; the second and third are where the box notes earn their keep.</div>`;
     for(const x of selShapes){ const opts=triadsOn(r,state.quality,[3,4,5]).filter(o=>o.mean>=x.w.lo-1&&o.mean<=x.w.hi+1); if(!opts.length) continue;
       const mid=(x.w.lo+x.w.hi)/2; const t=opts.reduce((a,b)=>Math.abs(b.mean-mid)<Math.abs(a.mean-mid)?b:a);
       const inv=t.bass===0?'root position':(t.bass===7||t.bass===6)?'2nd inversion':'1st inversion';
@@ -2271,14 +2268,8 @@ function practiceView(){
       const marks=[{at:0,name:'break the chord'},{at:4,name:'answer from the top note'},{at:8+ans.length,name:'enclose the root'},{at:12+ans.length,name:'land'}];
       h+=`<div class="tpshape"><div class="cb">${svg}<div class="nm">${N(0)}${SUFFIX[state.quality].replace(/7.*$/,'')}</div><div class="fn">${x.sh} shape \u00b7 ${inv}</div></div><div class="tabwrap">${tabSvg(ev,marks)}</div></div>`; }
     h+=`<div class="lick"><span style="color:var(--muted);font-weight:400">Variations once it is clean: play the answer as triplets; swap the enclosure to above-below-root; start the line from the middle note instead of the top; finish on the triad two boxes higher.</span></div>`;
-    // 3. leapfrog up the neck: triad(1) box(2) triad(2) box(3) ... triad(5)
-    { const ev=[],marks=[]; let last=-1;
-      const take=(list,n)=>{ let sel=list.filter(x=>x.p>last); if(sel.length<n) sel=list.slice(-n); sel=sel.slice(0,n); if(sel.length) last=sel[sel.length-1].p; return sel; };
-      shapes.forEach((x,k)=>{ marks.push({at:ev.length,name:'triad '+x.sh}); take(x.arp,4).forEach(n=>ev.push(E(n,degOf(n))));
-        if(k<shapes.length-1){ const y=shapes[k+1]; marks.push({at:ev.length,name:'box '+y.sh}); take(y.pent,4).forEach(n=>ev.push(E(n,degOf(n)))); } });
-      h+=`<div class="lick" style="margin-top:14px"><b>3. Leapfrog</b> \u2014 triad in one box, pentatonic in the next, triad in that one, and so on up the neck: the triad is the landing point, the box is the road between. Then play it back down; then cut each box to three notes.</div><div class="tabwrap">${tabSvg(ev,marks)}</div>`; }
     // 4. arpeggio up, scale down into the box below
-    h+=`<div class="lick" style="margin-top:14px"><b>4. Arpeggio up, pentatonic down</b>${tpSel==='all'?'':' <span style="color:var(--muted);font-weight:400">('+tpSel+' shape selected above'+(tpSel===shapes[0].sh?' \u2014 lowest box, so shown as the landing box':'')+')</span>'} \u2014 leap up through the chord tones of one box, then step down through the pentatonic, keep going into the box below and stop on a chord tone. That is what a melodic line does: leap on chord tones, step on scale tones.</div>`;
+    h+=`<div class="lick" style="margin-top:14px"><b>2. Arpeggio up, pentatonic down</b>${tpSel==='all'?'':' <span style="color:var(--muted);font-weight:400">('+tpSel+' shape selected above'+(tpSel===shapes[0].sh?' \u2014 lowest box, so shown as the landing box':'')+')</span>'} \u2014 leap up through the chord tones of one box, then step down through the pentatonic, keep going into the box below and stop on a chord tone. That is what a melodic line does: leap on chord tones, step on scale tones.</div>`;
     for(let k=shapes.length-1;k>=1;k--){ const hiB=shapes[k], loB=shapes[k-1]; if(tpSel!=='all'&&hiB.sh!==tpSel&&!(tpSel===shapes[0].sh&&k===1)) continue; const r0=hiB.arp.findIndex(n=>pc(n.s,n.f)===r); const up=hiB.arp.slice(Math.max(0,r0)); if(up.length<3) continue;
       const top=up[up.length-1].p; const down=[...hiB.pent.filter(n=>n.p<top).reverse(),...loB.pent.filter(n=>n.p<top).reverse()].filter((n,j,a)=>j===0||n.p!==a[j-1].p);
       const out=[]; for(const n of down){ out.push(n); if(out.length>=5&&triPcs.includes(pc(n.s,n.f))) break; if(out.length>=10) break; }
@@ -2289,14 +2280,14 @@ function practiceView(){
       [{c:I,fn:lab1[0]},{c:IV,fn:lab1[1]},{c:V,fn:lab1[2]},{c:I,fn:lab1[0]}].forEach(({c,fn},k)=>{ const cp=TRIAD[c.q].map(i=>(c.root+i)%12); const arp=notesIn(cur.w,cp); const a0=arp.findIndex(n=>pc(n.s,n.f)===c.root); const sel=arp.slice(Math.max(0,a0),Math.max(0,a0)+4);
         marks.push({at:ev.length,name:c.name+' ('+fn+')'}); sel.forEach(n=>ev.push({s:n.s,f:n.f,ann:['R','3','5'][cp.indexOf(pc(n.s,n.f))]}));
         if(k<3){ const lastP=sel.length?sel[sel.length-1].p:0; const pent=cur.pent.filter(n=>n.p<lastP).reverse().slice(0,4); pent.forEach(n=>ev.push(E(n,''))); ev.push({rest:true}); } });
-      h+=`<div class="lick" style="margin-top:14px"><b>5. Follow the changes</b> \u2014 ${lab1.join(' \u2013 ')} in the ${cur.sh} shape: the triad changes with each chord, the pentatonic stays the key's. Bar 1 chord tones, bar 2 box notes; then mix. ${minorMode?'':`Then try the ${N(9)} minor pentatonic over the ${IV.name} for the darker colour.`}</div><div class="tabwrap">${tabSvg(ev,marks)}</div>`; }
+      h+=`<div class="lick" style="margin-top:14px"><b>3. Follow the changes</b> \u2014 ${lab1.join(' \u2013 ')} in the ${cur.sh} shape: the triad changes with each chord, the pentatonic stays the key's. Bar 1 chord tones, bar 2 box notes; then mix. ${minorMode?'':`Then try the ${N(9)} minor pentatonic over the ${IV.name} for the darker colour.`}</div><div class="tabwrap">${tabSvg(ev,marks)}</div>`; }
     // 6. triads through the scale in the box
     { const cur=shapes.find(x=>x.sh===state.shape)||shapes[0]; const w=placeShape(cur.sh); const ev=[],marks=[]; const scPcs=sc.map(i=>(r+i)%12); const all=notesIn(w,scPcs);
       for(let d=0;d<7;d++){ const c=H[d]; const cp=TRIAD[c.q==='dim7'?'dim7':c.q].map(i=>(c.root+i)%12); const a0=all.findIndex(n=>pc(n.s,n.f)===c.root); if(a0<0) continue;
         const sel=[]; for(let j=a0;j<all.length&&sel.length<3;j++) if(cp.includes(pc(all[j].s,all[j].f))&&(sel.length===0||pc(all[j].s,all[j].f)!==pc(sel[sel.length-1].s,sel[sel.length-1].f))) sel.push(all[j]); if(sel.length<3) continue;
         marks.push({at:ev.length,name:c.name}); sel.forEach(n=>ev.push({s:n.s,f:n.f,ann:['R','3','5'][cp.indexOf(pc(n.s,n.f))]})); }
-      h+=`<div class="lick" style="margin-top:14px"><b>6. Triads through the scale</b> \u2014 1-3-5, 2-4-6, 3-5-7\u2026 as arpeggios inside the ${cur.sh} shape. Every one of these triads is a chord of the key, so this is the harmony of ${N(0)} ${mode} under the fingers. Then do it across two adjacent boxes, shifting on each chord.</div><div class="tabwrap">${tabSvg(ev,marks)}</div>`; }
-    h+=`<div class="lick" style="margin-top:14px"><b>Order of work</b> \u2014 1 and 2 for a couple of weeks, then 3 and 4, then 5 and 6. Change the root regularly so the shapes move; the page rebuilds for every key.</div>`;
+      h+=`<div class="lick" style="margin-top:14px"><b>4. Triads through the scale</b> \u2014 1-3-5, 2-4-6, 3-5-7\u2026 as arpeggios inside the ${cur.sh} shape. Every one of these triads is a chord of the key, so this is the harmony of ${N(0)} ${mode} under the fingers. Then do it across two adjacent boxes, shifting on each chord.</div><div class="tabwrap">${tabSvg(ev,marks)}</div>`; }
+    h+=`<div class="lick" style="margin-top:14px"><b>Order of work</b> \u2014 1 and 2 for a couple of weeks, then 3 and 4. Change the root regularly so the shapes move; the page rebuilds for every key.</div>`;
     h+=`</div>`; }
   h+=`<div class="routine" data-routine="p1"><div class="prog"><h3>${lab1.join(' \u2013 ')} <small>${I.name} / ${IV.name} / ${V.name} / ${I.name}, two bars each \u2014 licks from the ${state.pos==='open'?'open position':state.shape+' shape'} ${pentQ} pentatonic box, frets ${bx.lo}\u2013${bx.hi}, each leading into the next chord</small></h3>`;
   h+=chordsHtml([{...I,fn:lab1[0]},{...IV,fn:lab1[1]},{...V,fn:lab1[2]}]);
@@ -4906,7 +4897,7 @@ function foldSections(pel){
   const open=new Set(Array.isArray(state.secOpen)?state.secOpen:[]);
   pel.querySelectorAll('.routine').forEach(R=>{ const re=FOLD_HEADS[R.dataset.routine]; if(!re) return;
     [R,...R.querySelectorAll(':scope>.prog')].forEach(C=>{
-      const isHead=el=>el.classList&&el.classList.contains('lick')&&re.test((el.textContent||'').trim());
+      const txt=el=>{ const lab=el.querySelector(':scope>label'); let t=el.textContent||''; if(lab) t=t.replace(lab.textContent,''); return t.trim(); }, isHead=el=>el.classList&&el.classList.contains('lick')&&re.test(txt(el));
       const isStop=el=>el.matches('p.note,ul.note,details,.prog')||(el.classList.contains('lick')&&FOLD_STOP.test((el.textContent||'').trim()));
       let n=0;
       [...C.children].filter(isHead).forEach(head=>{

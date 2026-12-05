@@ -321,7 +321,7 @@
   .practice .lick{margin:10px 0 4px;font-size:15px}
   .practice .lick b{color:var(--ink)}
   .practice .rtthumb{display:flex;align-items:flex-end;gap:14px;margin:6px 0 10px}
-  .practice .rtthumb-fig{width:200px;flex:none;background:var(--panel);border-radius:10px;padding:6px 8px}
+  .practice .rtthumb-fig{width:260px;flex:none;background:var(--panel);border-radius:10px;padding:6px 8px}
   .practice .rtthumb-fig svg{width:100%;height:auto;display:block}
   .practice .rtthumb-fig .formula{display:none}
   .practice .rtthumb-cap{font-size:13px;color:var(--muted);line-height:1.5}
@@ -624,7 +624,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.05d',date:'5 Dec 2026'};
+const SITE_VERSION={num:'2026.12.05e',date:'5 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -4824,7 +4824,7 @@ new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(!
 numeralsToNumbers(document.body);
 // ---------- position thumbnail at the top of the box-based routines (5 Dec 2026) ----------
 // A small copy of the Position tab's Scale diagram (root, quality and shape/position tabs), so the box the exercises use is in view.
-const THUMB_RT=['scales','intervals','read','cas','asd'];
+const THUMB_RT=['scales','intervals','read','cas','asd','p1','pop','mood','bassline','gt145'];
 function routineThumbs(pel){
   let svg=''; try{ svg=scaleView(state.shape,SCALE[state.quality]); }catch(e){ return; } if(!svg) return;
   const w=placeShape(state.shape), open=state.pos==='open';

@@ -522,7 +522,7 @@
     <h1>CAGED<span>five shapes, in the order E D C A G</span></h1>
     <div id="siteVer" style="font-size:12px;color:var(--muted);margin:-4px 0 6px">Version 2026.11.07a · updated 7 Nov 2026</div>
     <a id="libLink" href="https://claude.ai/artifact/Faw7mqfquJ1vVZah57NjqS" target="_blank" rel="noopener" title="Your Guitar Library: every lesson PDF, by key and creator (opens in a new tab)" style="display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:6px 12px;border-radius:8px;background:var(--root);color:#fff;font-weight:600;font-size:14px;text-decoration:none">Guitar lessons library &#8599;</a>
-    <a id="dailyLink" href="https://claude.ai/artifact/Bwb94Z4uoxhxPUknp9P3JG" target="_blank" rel="noopener" title="Guitar Daily: today's practice lesson (opens in a new tab)" style="display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:6px 12px;border-radius:8px;background:var(--fifth);color:#fff;font-weight:600;font-size:14px;text-decoration:none">Today's lesson &#8599;</a>
+    <a id="dailyLink" href="#gd=today" onclick="event.preventDefault();gdBack(gdToday());" title="Guitar Daily: today's lesson, on this page" style="display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:6px 12px;border-radius:8px;background:var(--fifth);color:#fff;font-weight:600;font-size:14px;text-decoration:none">Today's lesson &#8594;</a>
     <div class="group roots" id="roots"><span class="lbl">Root</span></div>
     <div class="group" id="quality"><span class="lbl">Quality</span>
       <button data-q="major" class="on">Major</button><button data-q="minor">Minor</button><button data-q="dom7">Dominant 7th</button><button data-q="maj7">Major 7th</button><button data-q="min7">Minor 7th</button><button data-q="m7b5">Half-dim (m7b5)</button><button data-q="dim7">Diminished 7th</button></div>
@@ -626,7 +626,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.05i',date:'5 Dec 2026'};
+const SITE_VERSION={num:'2026.12.05j',date:'5 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -4347,7 +4347,7 @@ const DAYPLAN={ date:'', title:'', back:'' };
 const PLAN_ROUTINES=['read','scales','intervals','tp','circle','p1','p2','p3','blues','pop','comp','bg','legato','neckrun','posprog','mood','bassline','tw','pentseq','trname','gt145'], PLAN_QUALS=['major','minor','dom7','maj7','min7','m7b5','dim7'];
 function planEsc(s,n){ return String(s==null?'':s).slice(0,n||160).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function planDecode(raw){ try{ let t=decodeURIComponent(raw).trim(); if(t.charAt(0)!=='{'){ t=t.replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; t=new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0))); } return JSON.parse(t); }catch(e){ return null; } }
-const GD_PAGE='https://claude.ai/artifact/Bwb94Z4uoxhxPUknp9P3JG';
+const GD_PAGE='';   // the separate Guitar Daily page was retired on 5 Dec 2026: the lesson lives in the Guitar Daily tab
 const PLAN_NAMES={read:'Note reading',scales:'Scale exercises',intervals:'Melodic intervals',tp:'Triads and pentatonics',circle:'Circle of 4ths triads',p1:'1-4-5 with licks',p2:'6ths',p3:'2-5-1 arpeggios',blues:'12-bar blues',pop:'Pop progression',comp:'Roundhouse Rag and 1-2-3-Stop',bg:'Bluegrass rhythm',legato:'Legato etude',neckrun:'Neck run',posprog:'1-4-5 in every position',mood:'Progressions by mood',bassline:'Descending bass lines',tw:'One progression, three ways',pentseq:'Pentatonic sequences',trname:'Triad names against the clock',gt145:'Major & minor 1-4-5'};
 // the short form used in the morning email: #gd=2026-10-10;go=2;scales:m=3,root=0,quality=major,shape=E,bpm=60,t=Scale_exercise_1;legato:m=6,legFrom=49 (blocks split by ; and options by , with any other option name treated as a routine option; go=N opens block N; in a title _ is a space and ~2C a character code)
 function planFromCompact(raw){ const parts=String(raw).split(';'), d=parts.shift(), CORE=['root','quality','shape','bpm','popFrom','bluesFrom','legFrom','runMelodic','ppDensity','ppStart'];

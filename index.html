@@ -448,6 +448,8 @@
   .daily .gdsongs{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
   .daily .gdsongs a{color:var(--fifth);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor}
   .daily .gdsongs small{color:var(--muted)}
+  .daily .gdq{display:inline-block;margin-top:8px;background:var(--fifth);color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:6px 12px}
+  .daily .gdqh{color:var(--muted);font-size:12px}
   .daily .gdstage{margin:18px 0 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   .daily .gdstage+.gdblock{margin-top:6px}
   .daily .gdmat{margin:0 0 4px 74px;padding:8px 12px;border-left:3px solid var(--fifth);background:var(--panel);border-radius:6px;font-size:14px}
@@ -634,7 +636,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.05m',date:'5 Dec 2026'};
+const SITE_VERSION={num:'2026.12.05n',date:'5 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -4716,7 +4718,7 @@ function gdDayHtml(d,t){ const date=GD.day, rec=gdDay(date), plan=rec.plan||{blo
   const stg=b=>STG[b.slot]||2, matHtml=n=>{ const m=mat.filter(x=>x.k===MK[n]); return m.length?`<div class="gdmat"><b>Also today</b> <small>Drive links in this morning’s Guitar Daily email</small><ul>${m.map(x=>`<li>${gdEsc(x.t)}${x.f?` <small>· ${gdEsc(x.f)}</small>`:''}</li>`).join('')}</ul></div>`:''; };
   h+=blocks.map((b,k)=>{ const s=gdState(rec,b), n=stg(b), first=k===0||stg(blocks[k-1])!==n, last=k===blocks.length-1||stg(blocks[k+1])!==n;
     return (first?`<div class="gdstage">${STN[n]}</div>`:'')+`<div class="gdblock${s.done?' isdone':''}"><div class="mins">${gdEsc(b.mins)}<small>min</small></div><div>
-      <div class="slot">${gdEsc(b.slot||('Block '+(k+1)))}${GD_CAT[b.slot]&&GD_CAT[b.slot]!==b.slot?`<span class="gdcat">${gdEsc(GD_CAT[b.slot])}</span>`:''}</div><div class="t">${gdEsc(b.title)}</div><p>${gdEsc(b.how)}</p>${b.slot==='Songs'&&SONGS.length?`<ul class="gdsongs">${SONGS.map(x=>`<li><a href="${GD_LIB_URL}#song-${gdEsc(x.id)}" target="_blank" rel="noopener" title="Open this song in your Guitar Songs Library">${gdEsc(x.t)}</a> <small>· ${gdEsc(x.c)} · ${gdEsc(x.key)}</small></li>`).join('')}</ul>`:''}
+      <div class="slot">${gdEsc(b.slot||('Block '+(k+1)))}${GD_CAT[b.slot]&&GD_CAT[b.slot]!==b.slot?`<span class="gdcat">${gdEsc(GD_CAT[b.slot])}</span>`:''}</div><div class="t">${gdEsc(b.title)}</div><p>${gdEsc(b.how)}</p>${b.slot==='Songs'&&SONGS.length?`<ul class="gdsongs">${SONGS.map((x,j)=>`<li><a href="${GD_LIB_URL}#today-${j+1}--${SONGS.map(y=>gdEsc(y.id)).join('--')}" target="_blank" rel="noopener" title="Open this song in your Guitar Songs Library, with today's songs as a queue">${gdEsc(x.t)}</a> <small>· ${gdEsc(x.c)} · ${gdEsc(x.key)}</small></li>`).join('')}</ul><a class="gdq" href="${GD_LIB_URL}#today-1--${SONGS.map(y=>gdEsc(y.id)).join('--')}" target="_blank" rel="noopener">▶ Open today’s songs in the library</a> <small class="gdqh">just these ${SONGS.length}, one after another with Next</small>`:''}
       <p class="goal">${b.goal?`<b>Goal</b> ${gdEsc(b.goal)}`:''}${b.goal&&b.bpm?' · ':''}${b.bpm?`♩ = ${gdEsc(b.bpm)}`:''}</p>
       <div class="gdacts"><button class="gdopen" data-gdopen="${k}">Open this lesson →</button><button class="gdtick${s.done?' on':''}" data-gddone="${k}" aria-pressed="${s.done}">✓ Done</button>
         <span class="gdfeel" role="group" aria-label="How it felt">${[['hard','Hard'],['right','About right'],['easy','Easy']].map(([v,nm])=>`<button data-gdfeel="${v}" data-k="${k}" class="${s.feel===v?'on':''}" aria-pressed="${s.feel===v}">${nm}</button>`).join('')}</span>

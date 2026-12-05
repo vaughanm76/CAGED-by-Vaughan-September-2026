@@ -438,6 +438,13 @@
   .daily .gdhint{font-size:13px;color:var(--muted);flex:1 1 220px;min-width:0}
   .daily .gdblock{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 14px;padding:14px 0 12px;border-top:1px solid var(--line);margin-top:14px}
   .daily .gdblock+.gdblock{margin-top:0}
+  .daily .gdhead{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .daily .gdthumb{display:flex;align-items:flex-end;gap:12px;flex:none}
+  .daily .gdthumb .fig{width:240px;background:var(--panel);border-radius:10px;padding:6px 8px}
+  .daily .gdthumb .fig svg{width:100%;height:auto;display:block}
+  .daily .gdthumb .fig .formula{display:none}
+  .daily .gdthumb .cap{font-size:13px;color:var(--muted);line-height:1.5;max-width:180px}
+  .daily .gdthumb .cap b{color:var(--ink)}
   .daily .gdsongs{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
   .daily .gdsongs button{font:inherit;cursor:pointer;background:none;border:0;border-bottom:1px solid currentColor;padding:0;color:var(--fifth);font-weight:600;text-align:left}
   .daily .gdstage{margin:18px 0 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -626,7 +633,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.05j',date:'5 Dec 2026'};
+const SITE_VERSION={num:'2026.12.05k',date:'5 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -4696,11 +4703,15 @@ function gdWeekHtml(d,date,t){ const wd=(gdDate(date).getDay()+6)%7, mon=gdAdd(d
     if(r&&ds<=t) (r.plan.blocks||[]).forEach(b=>{ if(gdState(r,b).done) m+=(+b.mins||0); }); if(m){ days++; mins+=m; }
     return `<span class="${m?'on':''}${ds===t?' now':''}" title="${gdEsc(gdLabel(ds))}${m?`: ${m} min`:''}">${nm.charAt(0)}</span>`; }).join('');
   return `<div class="gdweek"><span class="dots" aria-label="Days practised this week">${dots}</span><span class="wk">This week: <b>${days} of 4</b> days${days>=4?' ✓':''} · <b>${mins}</b> min</span></div>`; }
+// the day's position as a small Scale diagram (major scale, as on the Position tab), drawn with the day's root and position, then the tabs put back
+function gdThumb(date){ if(!gdIsV2(date)) return ''; const D=gd2Day(date), keep={root:state.root,key:state.key,quality:state.quality,shape:state.shape,pos:state.pos,register:state.register}; let svg='';
+  try{ Object.assign(state,{root:D.r,key:D.r,quality:'major',shape:['C','A','G','E','D'].includes(D.shape)?D.shape:'E',pos:D.sitepos,register:D.reg}); svg=scaleView(state.shape,SCALE.major); }catch(e){ svg=''; } finally{ Object.assign(state,keep); }
+  if(!svg) return ''; return `<div class="gdthumb"><div class="fig">${svg}</div><div class="cap"><b>Position</b><br>${gdEsc(D.root)} major · ${gdEsc(D.pos==='Open'?'open position':D.pos+' shape')} box<br><span style="white-space:nowrap">frets ${D.fr[0]}–${D.fr[1]}</span></div></div>`; }
 function gdDayHtml(d,t){ const date=GD.day, rec=gdDay(date), plan=rec.plan||{blocks:[]}, blocks=plan.blocks||[];
   const n=blocks.filter(b=>gdState(rec,b).done).length, mins=blocks.reduce((a,b)=>a+(+b.mins||0),0);
   let h=`<div class="gdcard"><div class="gdnav"><button data-gdday="-1" title="The day before" aria-label="The day before" ${date>d.since?'':'disabled'}>◀</button><span class="when">${gdEsc(gdLabel(date))}</span>${date===t?'<span class="tag">today</span>':''}<button data-gdday="1" title="The day after" aria-label="The day after" ${date<t?'':'disabled'}>▶</button>${date!==t?'<button data-gdday="today">Back to today</button>':''}</div>
-    <div class="gdtitle">${gdEsc(plan.title||'Practice session')}</div><div class="gdsub">${mins} min · ${n} of ${blocks.length} done</div>
-    ${plan.coach?`<p class="gdcoach">${gdEsc(plan.coach)}</p>`:''}
+    <div class="gdhead"><div><div class="gdtitle">${gdEsc(plan.title||'Practice session')}</div><div class="gdsub">${mins} min · ${n} of ${blocks.length} done</div>
+    ${plan.coach?`<p class="gdcoach">${gdEsc(plan.coach)}</p>`:''}</div>${gdThumb(date)}</div>
     ${date===t&&!gdIsV2(date)?`<div class="gdlen" role="group" aria-label="Lesson length"><span>Length</span>${GD_LENS.map(n=>`<button data-gdlen="${n}" class="${d.len===n?'on':''}" aria-pressed="${d.len===n}">${n} min</button>`).join('')}<span>${d.len===20?'four blocks':d.len===30?'adds notes on the neck and a block to improvise or compose':'adds notes on the neck, ear training and a block to improvise or compose'}</span></div>`:''}
     ${gdWeekHtml(d,date,t)}
     <div class="gdacts"><button class="gdstart" data-gdstart="1">▶ Start the ${mins}-minute session</button><span class="gdhint">The timer opens each lesson in turn. Done on the timer bar ticks a block off, and so does letting its time run out.</span></div>`;

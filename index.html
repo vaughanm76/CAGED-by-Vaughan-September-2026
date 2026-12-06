@@ -636,7 +636,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.06b',date:'6 Dec 2026'};
+const SITE_VERSION={num:'2026.12.06c',date:'6 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -4575,14 +4575,14 @@ function gdBaselineV2(dateS,prog){ const p=prog||GD_DEF, bpm=Math.round(+((p.bpm
     {id:'b',slot:'Pentatonics',mins:4,title:`Pentatonics in ${R}: ${D.where}`,how:`${R} major pentatonic, ${R} minor pentatonic, then the dominant pentatonic (1 2 3 5 b7), each up and down. Land every pass on the root.`,goal:'Root on the last note every time',apply:Object.assign({routine:'tp',quality:'major',set:st({tpShape:D.shape})},base)},
     {id:'c',slot:'Triads',mins:4,title:`Triads in ${R}: ${D.where}`,how:`${R} major and ${R} minor triads on strings 1-2-3 inside the position, then the ${R}7 grip (root, 3, 5, b7) and its three-string voicings with the b7 in place of the 5. Name the note that moves between each quality.`,goal:'Major, minor, 7 back to back on one string set',apply:Object.assign({routine:'tp',quality:'major',set:st({tpShape:D.shape})},base)},
     {id:'d',slot:'Arpeggios',mins:4,title:`Arpeggios in ${R}: ${D.where}`,how:`${R} major, ${R} minor and ${R}7 arpeggios through the position, one octave, up and down, one note per beat. Thumb on the lower strings, fingers on the upper.`,goal:'Each arpeggio clean twice before the tempo moves',apply:Object.assign({routine:'tp',quality:'major',set:st({tpShape:'all'})},base)},
-    {id:'g',slot:'Circle of 4ths',mins:4,title:`Circle of 4ths triads from ${R}, ${GD_CIRC[gdMod(D.n,4)]} strings`,how:`${gdMod(D.n,2)?'Minor':'Major'} triads through all twelve keys starting on ${R}, each chord the nearest shape to the one before. Say each chord name as you land on it.`,goal:'Two beats a chord without stopping',apply:Object.assign({routine:'circle',quality:'major',set:{circSet:gdMod(D.n,4),circQ:gdMod(D.n,2)?'minor':'major',circDir:'fourths',circIdx:0}},base)},
+    {id:'g',slot:'Circle of 4ths',mins:4,title:`Circle of 4ths triads from ${R}, ${GD_CIRC[gdMod(D.n,4)]} strings`,how:`Major triads through all twelve keys starting on ${R} (then minor, if there is time), each chord the nearest shape to the one before. Say each chord name as you land on it.`,goal:'Two beats a chord without stopping',apply:Object.assign({routine:'circle',quality:'major',set:{circSet:gdMod(D.n,4),circQ:'major',circDir:'fourths',circIdx:0}},base)},
     {id:'h',slot:'Major & minor 1-4-5',mins:4,title:`Major & minor 1-4-5, three sounds: ${R}, ${R}m and ${R}7, ${base.shape} shape`,how:`Major, minor and 7 chords on ${R} in one shape. Play each, then only the notes that change, and sing the difference. Then the 1-4-5 in ${R} with each of the three sounds.`,goal:'Hear which note changes without looking',apply:Object.assign({routine:'gt145',quality:'major',set:st({gtLevel:1,gtSound:'major',gtTune:'rb'})},base)},
     {id:'e',slot:'Neck run',mins:6,title:`Neck run in ${R}: all six positions`,how:`Down the neck in the scale, back up in the arpeggio, through every position (${all}). Start from the highest position, shift on the leading tone, and finish in the lowest.`,goal:'One full trip down and up without stopping',apply:Object.assign({routine:'neckrun',quality:'major',runMelodic:true,set:{pos:'caged',register:'low'}},base)},
     {id:'f',slot:'Songs',mins:8,title:`Songs in ${R}`,how:`${songs.length} songs in ${R} from your Guitar Songs Library, listed below: play each once through at the tempo it needs, then the hardest one again.`,goal:'Every song once through',apply:{routine:'comp',root:D.r,quality:'major',shape:base.shape}} ];
   blocks.forEach(b=>{ b.bpm=bpm; });
   return {date:dateS,weekday:GD_WD[wd],week:0,key:`${R} major, minor and 7`,root:D.r,box:D.shape,len:30,minutes:blocks.reduce((a,b)=>a+b.mins,0),
     title:`${R}: `+(D.pos==='Open'?'Open position':D.pos+' shape'),coach:`${R}, ${D.where}: every routine as ${R} major, ${R} minor and ${R}7, the circle of 4ths and the three sounds of the 1-4-5, then the neck run through all six positions and songs in ${R}.`,blocks}; }
-const gdIsV2Plan=pl=>!!(pl&&Array.isArray(pl.blocks)&&pl.blocks[0]&&pl.blocks[0].slot==='Scales'&&pl.blocks.some(b=>b.slot==='Circle of 4ths')&&pl.blocks.every(b=>b.slot!=='Pentatonics'||(b.apply&&b.apply.quality==='major')));   // 6 Dec 2026: Pentatonics and Triads open in the day's major key
+const gdIsV2Plan=pl=>!!(pl&&Array.isArray(pl.blocks)&&pl.blocks[0]&&pl.blocks[0].slot==='Scales'&&pl.blocks.some(b=>b.slot==='Circle of 4ths')&&pl.blocks.every(b=>b.slot!=='Pentatonics'||(b.apply&&b.apply.quality==='major'))&&pl.blocks.every(b=>b.slot!=='Circle of 4ths'||(b.apply&&b.apply.set&&b.apply.set.circQ==='major')));   // 6 Dec 2026: Pentatonics and Triads open in the day's major key
 const gdWasV2=pl=>!!(pl&&Array.isArray(pl.blocks)&&pl.blocks[0]&&pl.blocks[0].slot==='Scales');   // an earlier version of design 2: same step ids, so its ticks carry over
 // ---- what this browser remembers: {since, prog, advAt, days:{date:{plan, log:{blockId:{done,feel,at}}, note}}} ----
 function gdLoad(){ if(GD.data) return GD.data; let d=null; try{ d=JSON.parse(localStorage.getItem(GD_STORE)||'null'); }catch(e){ d=null; }
@@ -5057,7 +5057,7 @@ document.querySelectorAll('#register button').forEach(b=>b.addEventListener('cli
 (function(){
   if(typeof SESSION==='undefined'||typeof applyBlock!=='function') return;
   const GDS={ idx:-1, open:false };
-  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const esc=s=>String(s==null?'':s).replace(/&(amp|lt|gt|quot|#39);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[k])).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function draw(){
     const n=SESSION.blocks.length, guide=document.getElementById('guide');
     let d=document.getElementById('gdSteps');

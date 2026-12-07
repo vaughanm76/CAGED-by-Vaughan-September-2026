@@ -636,7 +636,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.06c',date:'6 Dec 2026'};
+const SITE_VERSION={num:'2026.12.07a',date:'7 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -2283,10 +2283,15 @@ function practiceView(){
       h+=`<div class="lick" style="margin-top:14px"><b>3. Follow the changes</b> \u2014 ${lab1.join(' \u2013 ')} in the ${cur.sh} shape: the triad changes with each chord, the pentatonic stays the key's. Bar 1 chord tones, bar 2 box notes; then mix. ${minorMode?'':`Then try the ${N(9)} minor pentatonic over the ${IV.name} for the darker colour.`}</div><div class="tabwrap">${tabSvg(ev,marks)}</div>`; }
     // 6. triads through the scale in the box
     { const cur=shapes.find(x=>x.sh===state.shape)||shapes[0]; const w=placeShape(cur.sh); const ev=[],marks=[]; const scPcs=sc.map(i=>(r+i)%12); const all=notesIn(w,scPcs);
-      for(let d=0;d<7;d++){ const c=H[d]; const cp=TRIAD[c.q==='dim7'?'dim7':c.q].map(i=>(c.root+i)%12); const a0=all.findIndex(n=>pc(n.s,n.f)===c.root); if(a0<0) continue;
+      let firstP=null;
+      // the seven chords of the key, then back to the 1 (an octave up where the box has room, otherwise where it started) so it resolves home (7 Dec 2026)
+      for(let d=0;d<8;d++){ const c=H[d%7]; const cp=TRIAD[c.q==='dim7'?'dim7':c.q].map(i=>(c.root+i)%12); let a0=all.findIndex(n=>pc(n.s,n.f)===c.root);
+        if(d===7&&firstP!=null){ const up=all.findIndex(n=>pc(n.s,n.f)===c.root&&n.p>firstP); if(up>=0){ const t=[]; for(let j=up;j<all.length&&t.length<3;j++) if(cp.includes(pc(all[j].s,all[j].f))&&(t.length===0||pc(all[j].s,all[j].f)!==pc(t[t.length-1].s,t[t.length-1].f))) t.push(all[j]); if(t.length===3) a0=up; } }
+        if(a0<0) continue;
         const sel=[]; for(let j=a0;j<all.length&&sel.length<3;j++) if(cp.includes(pc(all[j].s,all[j].f))&&(sel.length===0||pc(all[j].s,all[j].f)!==pc(sel[sel.length-1].s,sel[sel.length-1].f))) sel.push(all[j]); if(sel.length<3) continue;
+        if(d===0) firstP=sel[0].p;
         marks.push({at:ev.length,name:c.name}); sel.forEach(n=>ev.push({s:n.s,f:n.f,ann:['R','3','5'][cp.indexOf(pc(n.s,n.f))]})); }
-      h+=`<div class="lick" style="margin-top:14px"><b>4. Triads through the scale</b> \u2014 1-3-5, 2-4-6, 3-5-7\u2026 as arpeggios inside the ${cur.sh} shape. Every one of these triads is a chord of the key, so this is the harmony of ${N(0)} ${mode} under the fingers. Then do it across two adjacent boxes, shifting on each chord.</div><div class="tabwrap">${tabSvg(ev,marks)}</div>`; }
+      h+=`<div class="lick" style="margin-top:14px"><b>4. Triads through the scale</b> \u2014 1-3-5, 2-4-6, 3-5-7\u2026 as arpeggios inside the ${cur.sh} shape, then back to the ${N(0)}${minorMode?'m':''} to finish. Every one of these triads is a chord of the key, so this is the harmony of ${N(0)} ${mode} under the fingers. Then do it across two adjacent boxes, shifting on each chord.</div><div class="tabwrap">${tabSvg(ev,marks)}</div>`; }
     h+=`<div class="lick" style="margin-top:14px"><b>Order of work</b> \u2014 1 and 2 for a couple of weeks, then 3 and 4. Change the root regularly so the shapes move; the page rebuilds for every key.</div>`;
     h+=`</div>`; }
   h+=`<div class="routine" data-routine="p1"><div class="prog"><h3>${lab1.join(' \u2013 ')} <small>${I.name} / ${IV.name} / ${V.name} / ${I.name}, two bars each \u2014 licks from the ${state.pos==='open'?'open position':state.shape+' shape'} ${pentQ} pentatonic box, frets ${bx.lo}\u2013${bx.hi}, each leading into the next chord</small></h3>`;

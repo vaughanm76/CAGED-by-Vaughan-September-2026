@@ -636,7 +636,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.07a',date:'7 Dec 2026'};
+const SITE_VERSION={num:'2026.12.07b',date:'7 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -802,6 +802,28 @@ function scaleView(name,set,kind,links){
     const nb=W.map(w=>w.lo<lo?`${w.nm} shape below`:`${w.nm} shape above`).join(' and ');
     linkNote=W.length?`<div class="formula" style="font-size:12px;color:var(--muted);margin-top:4px">Shaded rows: the ${nb}. <span style="display:inline-block;width:11px;height:11px;border:1.5px dashed var(--ink);border-radius:50%;vertical-align:-2px"></span> ringed notes are where this shape meets the next one \u2014 shift position on them to join the shapes; faint dots are the neighbours\u2019 notes.</div>`:''; }
   return box(dlo,dhi,notes,null,null,ghost,bands)+linkNote+(dups?`<div class="formula" style="font-size:12px;color:var(--muted);margin-top:4px"><span style="display:inline-block;width:11px;height:11px;border:2px dashed var(--muted);border-radius:50%;vertical-align:-2px;margin-right:3px"></span> same pitch as another dot here \u2014 usually played on the other string</div>`:'');
+}
+// Position tab: major, minor and dominant 7 (Mixolydian) scales in the same box, side by side, with the notes that differ from major ringed (7 Dec 2026)
+function scaleCompareCard(){
+  const q0=state.quality, sh=state.shape, {lo,hi}=placeShape(sh), MAJ=SCALE.major, FLAT={4:3,9:8,11:10};
+  const rows=[['major','Major','major scale'],['minor','Minor','natural minor'],['dom7','Dominant 7','Mixolydian']];
+  // a flattened note can fall one fret below the box: open that row on all three so they line up
+  let need=false; for(let s2=0;s2<6;s2++){ const i=iv(s2,lo); if(lo>0&&FLAT[i]!==undefined) need=true; }
+  const dlo=need?lo-1:lo, out=[];
+  try{
+    for(const [q,ttl,sub] of rows){ state.quality=q; const set=SCALE[q], changed=set.filter(i=>!MAJ.includes(i)), notes=[], ghost=[];
+      for(let s2=0;s2<6;s2++) for(let f=dlo;f<=hi;f++){ const i=iv(s2,f); if(!set.includes(i)) continue;
+        const ch=changed.includes(i); if(f<lo&&!ch) continue;
+        if(ch&&f+1<=hi) ghost.push({s:s2,f:f+1,i:i+1});
+        notes.push({s:s2,f,i,link:ch}); }
+      const dotFn=(x,y,r,i)=>{ if(!changed.includes(i)||state.labels!=='note') return dot(x,y,r,i,label(i)); const bx=x+r*0.8, by=y-r*0.8, br=r*0.56, d=INTV[q][i]||'';
+        return dot(x,y,r,i,label(i))+`<circle cx="${bx}" cy="${by}" r="${br}" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/><text x="${bx}" y="${by+br*0.38}" text-anchor="middle" font-size="${br*1.15}" font-weight="700" fill="var(--ink)">${d}</text>`; };
+      let svg=box(dlo,hi,notes,null,dotFn,ghost).replace(/stroke-dasharray="2 2" stroke-opacity=".7"/g,'stroke-opacity=".85"');
+      const names=set.map(i=>changed.includes(i)?`<b style="color:var(--ink);text-decoration:underline">${NOTES[(state.root+i)%12]}</b>`:NOTES[(state.root+i)%12]).join(' ');
+      const diff=changed.length?changed.map(i=>`${NOTES[(state.root+i+1)%12]}→${NOTES[(state.root+i)%12]} (${INTV[q][i]})`).join(', '):'';
+      out.push(`<div style="flex:1;min-width:200px;max-width:300px"><h3 style="margin:0 0 2px;font-size:15px">${NOTES[state.root]}${q==='major'?'':SUFFIX[q]} ${ttl} <small style="font-weight:400;color:var(--muted)">${sub}</small></h3>${svg}<div class="formula">${names}<br><small style="color:var(--muted)">${changed.length?diff+' — each one fret lower than in major':'the reference: 1 2 3 4 5 6 7'}</small></div></div>`); }
+  } finally { state.quality=q0; }
+  return `<div class="card" style="grid-column:1/-1"><h2>Major · minor · dominant 7 <small>${state.pos==='open'?'open position':sh+' shape · '+posTxt(sh)} · same box, ringed notes are the ones that change; the faint dot above each is where the major note was</small></h2><div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:space-around">${out.join('')}</div><div class="formula" style="font-size:13px;color:var(--muted);margin-top:6px">Minor flattens the 3rd, 6th and 7th; dominant 7 (Mixolydian) flattens only the 7th. The 1, 2, 4 and 5 stay put in all three.</div></div>`;
 }
 function cowboyFor(root,q){ for(const [,list] of COWBOY) for(const c of list) if(c[1]===root&&c[2]===q) return c; return null; }
 function chordView(name){
@@ -4983,6 +5005,7 @@ function render(){ PLAYER.reg=[]; stopPlayback(); saveSettings();
       ${open?'':`<button data-shapenav="prev">\u2190 Previous: ${prevSh} (Pos ${POSN[prevSh]})</button><button data-shapelinks="1" class="${state.shapeLinks?'on':''}" title="Shade the neighbouring shapes in the pentatonic and scale diagrams and ring the notes they share" style="font-size:13px">${state.shapeLinks?'\u2713 ':''}Show joining shapes</button>`}
       <small style="color:var(--muted)">${open?'same chord, same key, as a movable shape':'order '+ORDER.join(' \u2192 ')+'; after '+ORDER[ORDER.length-1]+' it wraps to '+ORDER[0]}</small></div>`; }
   if(!PENTA[q]) cards += triCards;
+  cards += scaleCompareCard();
   document.getElementById('grid').innerHTML = cards;
   { const ct=document.getElementById('casTab'); if(ct){ ct.innerHTML=casTabView();
     ct.querySelectorAll('[data-casnav]').forEach(b=>b.addEventListener('click',()=>{ const v=b.dataset.casnav, i=ORDER.indexOf(state.shape);

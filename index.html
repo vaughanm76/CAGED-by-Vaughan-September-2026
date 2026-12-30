@@ -9,6 +9,7 @@
 <!-- version 2026-11-21g: bolder cluster headings in the Practice routines table -->
 <!-- version 2026-11-21f: Practice routines chosen from a table of buttons in their clusters (collapsible) instead of a drop-down -->
 <!-- version 2026-11-21e: Practice routine list grouped into clusters — Start here; Scales, notes and intervals; Triads and chord shapes; Arpeggios; Progressions and licks; Blues, bluegrass and pieces -->
+<!-- version 2026-12-30a: Drop 3 voicings (root, 7th, 3rd, 5th: the shell plus one note) on the Triads & voicings tab; new Practice routine “Change one note: drop 3 chords” (three levels); a drop 3 row in One progression, now four ways; maj7#5 added to Extensions, and extension notes spelled by letter (C7#5 has G#, C7#9 has D#) -->
 <!-- version 2026-12-27a: new Practice routine “1–6–2–5 arpeggios in all five shapes” (Arpeggios group): Imaj7 – vim7 – iim7 – V7 as chord-tone lines inside each CAGED shape, three levels -->
 <!-- version 2026-11-21d: Chord → arpeggio → scale tab shows the whole of the shape below as well as the shape above in the arpeggio and scale diagrams -->
 <!-- version 2026-11-21c: new top tab “Chord → arpeggio → scale” after Position: the chord, arpeggio and scale of the chosen shape side by side, with the next shape up and the next shape down shown as shadow notes on all three -->
@@ -637,7 +638,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.27a',date:'27 Dec 2026'};
+const SITE_VERSION={num:'2026.12.30a',date:'30 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -655,12 +656,12 @@ const QNAME = {major:'major',minor:'minor',dom7:'dominant 7th',maj7:'major 7th',
 const SUFFIX = {major:'',minor:'m',dom7:'7',maj7:'maj7',min7:'m7',m7b5:'m7b5',dim7:'dim7'};
 const SCALENAME = {major:'major',minor:'natural minor',dom7:'Mixolydian',maj7:'major (Ionian)',min7:'natural minor (Aeolian)',m7b5:'Locrian',dim7:'diminished (whole–half)'};
 
-const state = { iv25Level:1, casLevel:1, casGuide:false, asLevel:1, asExt:'7', asStart:'R', asProg:'145', asGuide:false, root:0, quality:'major', shape:'E', labels:'note', key:0, keyMode:'major', pos:'caged', register:'low', dyad:2, pair:[4,5], dyadView:'neck', dyPlay:'together', seqDir:'asc', seqRange:'box', tabFlip:false, section:'shapes', neckHidden:false, dsPair:[4,5], dsMode:'box', mood:0, routine:'scales', twProg:'p1', popProg:'k1', popVoice:'std', popLick:'basic', popRun:'basic', popPentFollow:false, popArtic:false, popSeed:1, ppMove:'v', ppLine:'tones', c123Prog:0, c123Seed:1, popBorrow:false, popPass:false, bluesPass:false, bluesTurn:'std', bluesEnd:'none', popSec:false, popCasc:'low', bluesSolo:'box', blPat:0, popMajV:false, legSlide:false, bgLevel:1, bgLoop:true, guideOpen:false, circSet:0, circQ:'major', circDir:'fourths', circIdx:0, circBeats:2, circSound:'both', circLoop:true, shapeLinks:true, magnifier:false, neckAll:false, neckDir:'h', popRandKey:true, popRandShape:true, popHist:(()=>{try{return JSON.parse(localStorage.getItem('caged-popHist')||'[]')}catch(e){return []}})(), bluesVar:0, legPat:0, legCyc:0, runMelodic:true, ppDensity:5, ppStart:0, boogieOpen:true, bluesSolo:false, popHistIdx:(()=>{try{const v=+localStorage.getItem('caged-popHistIdx');return isNaN(v)?-1:v}catch(e){return -1}})(), modeId:'ionian', harm:false, ivHide:false, ivQuiz:null, ivRevealed:[], ivLevel:1, tpShape:'all' };
+const state = { d3Level:1, d3Set:0, iv25Level:1, casLevel:1, casGuide:false, asLevel:1, asExt:'7', asStart:'R', asProg:'145', asGuide:false, root:0, quality:'major', shape:'E', labels:'note', key:0, keyMode:'major', pos:'caged', register:'low', dyad:2, pair:[4,5], dyadView:'neck', dyPlay:'together', seqDir:'asc', seqRange:'box', tabFlip:false, section:'shapes', neckHidden:false, dsPair:[4,5], dsMode:'box', mood:0, routine:'scales', twProg:'p1', popProg:'k1', popVoice:'std', popLick:'basic', popRun:'basic', popPentFollow:false, popArtic:false, popSeed:1, ppMove:'v', ppLine:'tones', c123Prog:0, c123Seed:1, popBorrow:false, popPass:false, bluesPass:false, bluesTurn:'std', bluesEnd:'none', popSec:false, popCasc:'low', bluesSolo:'box', blPat:0, popMajV:false, legSlide:false, bgLevel:1, bgLoop:true, guideOpen:false, circSet:0, circQ:'major', circDir:'fourths', circIdx:0, circBeats:2, circSound:'both', circLoop:true, shapeLinks:true, magnifier:false, neckAll:false, neckDir:'h', popRandKey:true, popRandShape:true, popHist:(()=>{try{return JSON.parse(localStorage.getItem('caged-popHist')||'[]')}catch(e){return []}})(), bluesVar:0, legPat:0, legCyc:0, runMelodic:true, ppDensity:5, ppStart:0, boogieOpen:true, bluesSolo:false, popHistIdx:(()=>{try{const v=+localStorage.getItem('caged-popHistIdx');return isNaN(v)?-1:v}catch(e){return -1}})(), modeId:'ionian', harm:false, ivHide:false, ivQuiz:null, ivRevealed:[], ivLevel:1, tpShape:'all' };
 // ---------- settings memory: the page reopens the way it was left (key, shape, routine and every routine option) ----------
 { const v=document.getElementById('siteVer'); if(v) v.textContent='Version '+SITE_VERSION.num+' \u00b7 updated '+SITE_VERSION.date; }
 const SAVE_KEYS=['scOpen','secOpen','dyPlay','section','routine','root','key','keyMode','quality','shape','pos','register','labels','tpShape','ivLevel','mood','twProg','dsMode','dsPair','runMelodic','boogieOpen',
   'popProg','popVoice','popLick','popRun','popPentFollow','popArtic','popCasc','popBorrow','popPass','popSec','popMajV','popSeed','popRandKey','popRandShape',
-  'gtLevel','gtSound','gtTune','gtGuide','ppMove','ppStart','ppDensity','ppLine','ppGuide','ppStudy','readLevel','readGuide','spGuide','spSet','spInv','spInvShape','spPlay','spChord','psGroup','psDir','psShape','psGuide','rtMenuOpen','iv25Level','casLevel','casGuide','asLevel','asExt','asStart','asProg','asGuide','trnQ','trnShuffle','trnSeed','trnBest','trnGuide','compLevel','compView','compExt','compGuide','c123Prog','c123Seed','bluesVar','bluesPass','bluesTurn','bluesEnd','bluesSolo','bluesMode','bbMat','bbStart','bbDir','bbShadow','bbLoop','bbBack','bbProg','bbNinth','bbSlide','blPat','legPat','legCyc','legSlide','bgLevel','bgLoop','circSet','circQ','circDir','circIdx','circBeats','circSound','circLoop','shapeLinks','neckAll','neckDir','studyRoot','studyScale','studyChords','studyFrets','studyZoom','studyOverlay','studyShapeIdx','studyGap','studyOvMode','studyFull','studyMinor','studyTab','studyTabMode','studyOp','studyShow','studyView','studyPdfZoom','studyDeg','studyOpen'];
+  'gtLevel','gtSound','gtTune','gtGuide','ppMove','ppStart','ppDensity','ppLine','ppGuide','ppStudy','readLevel','readGuide','spGuide','spSet','spInv','spInvShape','spPlay','spChord','psGroup','psDir','psShape','psGuide','rtMenuOpen','d3Level','d3Set','iv25Level','casLevel','casGuide','asLevel','asExt','asStart','asProg','asGuide','trnQ','trnShuffle','trnSeed','trnBest','trnGuide','compLevel','compView','compExt','compGuide','c123Prog','c123Seed','bluesVar','bluesPass','bluesTurn','bluesEnd','bluesSolo','bluesMode','bbMat','bbStart','bbDir','bbShadow','bbLoop','bbBack','bbProg','bbNinth','bbSlide','blPat','legPat','legCyc','legSlide','bgLevel','bgLoop','circSet','circQ','circDir','circIdx','circBeats','circSound','circLoop','shapeLinks','neckAll','neckDir','studyRoot','studyScale','studyChords','studyFrets','studyZoom','studyOverlay','studyShapeIdx','studyGap','studyOvMode','studyFull','studyMinor','studyTab','studyTabMode','studyOp','studyShow','studyView','studyPdfZoom','studyDeg','studyOpen'];
 try{ const sv=JSON.parse(localStorage.getItem('caged-settings')||'{}'); for(const k of SAVE_KEYS) if(k in sv&&sv[k]!==null&&sv[k]!==undefined) state[k]=sv[k]; }catch(e){}
 if(state.routine==='ds') state.routine='scales';   // the double-stop routine has been removed
 function saveSettings(){ try{ const o={}; for(const k of SAVE_KEYS) if(state[k]!==undefined) o[k]=state[k]; localStorage.setItem('caged-settings',JSON.stringify(o));
@@ -1265,10 +1266,13 @@ function voice(root, ivs, bassI){
   const frets=[null,null,null,null,null,null]; best.fr.forEach((f,k)=>frets[best.s0+k]=f); return frets;
 }
 const EXTLBL={0:'R',1:'b9',2:'9',3:'b3',4:'3',5:'11',6:'#11',7:'5',8:'b13',9:'13',10:'b7',11:'7'};
+// a chord note named by its letter: the root's letter counted up to the degree (C7#5 has G#, not Ab); the usual name where that would need a double sharp or flat
+function spellDeg(rootName,root,i,lbl){ const LET='CDEFGAB', NAT=[0,2,4,5,7,9,11], p=(root+i)%12, d=lbl==='R'?1:+String(lbl||'').replace(/\D/g,''); if(!d) return NOTES[p];
+  const L=(LET.indexOf(rootName[0])+d-1)%7, a=((p-NAT[L])%12+18)%12-6; return Math.abs(a)>1?NOTES[p]:LET[L]+(a>0?'#':a<0?'b':''); }
 function roleColour(lbl){ return lbl==='R'?'var(--root)':['3','b3','2','4'].includes(lbl)?'var(--third)':['5','b5','#5'].includes(lbl)?'var(--fifth)':['7','b7','maj7','bb7'].includes(lbl)?'var(--seventh)':null; }
 function roleDot(root,lbls){ return (x,y,r,i)=>{ const l=lbls[i]??EXTLBL[i]; const c=roleColour(l);
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c||'var(--tone)'}"${c?'':' stroke="var(--ink)" stroke-width="2.5"'}/>`+
-         `<text x="${x}" y="${y+r*0.36}" text-anchor="middle" font-size="${r*(state.labels==='note'?1.05:0.95)}" font-weight="600" fill="#fff">${state.labels==='note'?NOTES[(root+i)%12]:l}</text>`; }; }
+         `<text x="${x}" y="${y+r*0.36}" text-anchor="middle" font-size="${r*(state.labels==='note'?1.05:0.95)}" font-weight="600" fill="#fff">${state.labels==='note'?spellDeg(NOTES[root],root,i,l):l}</text>`; }; }
 function voiceBox(root,frets,lbls){
   const notes=frets.map((f,si)=>f===null?null:{s:si,f,i:(pc(si,f)-root+12)%12}).filter(Boolean);
   const lo=Math.min(...notes.map(n=>n.f)), hi=Math.max(lo+3,...notes.map(n=>n.f));
@@ -1276,7 +1280,7 @@ function voiceBox(root,frets,lbls){
 }
 // ---------- extensions: what sits above the 7th ----------
 const EXT={
-  major:[['6',[0,4,7,9],{9:'6'},'the 6th in place of the 7th — warmer than maj7'],['add9',[0,4,7,2],{},'a triad with the 9th added, no 7th'],['6/9',[0,4,9,2],{9:'6'},'6th and 9th, 5th dropped — the classic country/jazz major sound'],['maj9',[0,4,11,2],{},'maj7 with the 9th on top, 5th dropped'],['maj13',[0,4,11,9],{},'maj7 with the 13th (6th), 5th and 9th left out'],['maj7#11',[0,4,11,6],{},'the Lydian chord — #4 an octave up'],['sus2',[0,2,7],{2:'2'},'the 2nd replaces the 3rd'],['sus4',[0,5,7],{5:'4'},'the 4th replaces the 3rd; wants to fall back to the 3rd']],
+  major:[['6',[0,4,7,9],{9:'6'},'the 6th in place of the 7th — warmer than maj7'],['add9',[0,4,7,2],{},'a triad with the 9th added, no 7th'],['6/9',[0,4,9,2],{9:'6'},'6th and 9th, 5th dropped — the classic country/jazz major sound'],['maj9',[0,4,11,2],{},'maj7 with the 9th on top, 5th dropped'],['maj13',[0,4,11,9],{},'maj7 with the 13th (6th), 5th and 9th left out'],['maj7#5',[0,4,8,11],{8:'#5',11:'7'},'maj7 with the 5th raised a half step — bright and unsettled'],['maj7#11',[0,4,11,6],{},'the Lydian chord — #4 an octave up'],['sus2',[0,2,7],{2:'2'},'the 2nd replaces the 3rd'],['sus4',[0,5,7],{5:'4'},'the 4th replaces the 3rd; wants to fall back to the 3rd']],
   dom7:[['9',[0,4,10,2],{},'7th chord with the 9th, 5th dropped'],['13',[0,4,10,9],{},'7th with the 13th; the 5th, 9th and 11th are implied'],['7sus4',[0,5,7,10],{5:'4'},'no 3rd — the 4th holds its place'],['9sus4',[0,5,10,2],{5:'4'},'the Mixolydian sus sound, 5th dropped'],['7b9',[0,4,10,1],{},'altered — dark, pulls hard to the i or I'],['7#9',[0,4,10,3],{3:'#9'},'the "Hendrix chord" — major 3rd below, minor 3rd on top'],['7#5',[0,4,8,10],{8:'#5'},'augmented 5th — whole-tone colour'],['7b5',[0,4,6,10],{6:'b5'},'flattened 5th — shares notes with its tritone sub']],
   minor:[['m6',[0,3,7,9],{9:'6'},'Dorian colour — the natural 6th'],['madd9',[0,3,7,2],{},'minor triad with the 9th'],['m9',[0,3,10,2],{},'m7 with the 9th, 5th dropped'],['m11',[0,3,10,5],{},'m7 with the 11th (4th), 5th dropped'],['m13',[0,3,10,9],{},'m7 with the 13th — Dorian again'],['m(maj7)',[0,3,7,11],{11:'maj7'},'minor with a major 7th — the harmonic-minor tonic'],['m6/9',[0,3,9,2],{9:'6'},'6th and 9th over a minor 3rd']],
   m7b5:[['ø9 (m9b5)',[0,3,6,2],{6:'b5'},'half-diminished with the 9th, b7 dropped'],['m11b5',[0,3,6,5],{6:'b5'},'half-diminished with the 11th, b7 dropped']],
@@ -1285,7 +1289,7 @@ const EXT={
 const EXTFAM={major:'major',maj7:'major',dom7:'dom7',minor:'minor',min7:'minor',m7b5:'m7b5',dim7:'dim7'};
 function extView(){
   const r=state.root, fam=EXTFAM[state.quality], list=EXT[fam], nm=NOTES[r];
-  const cards=list.map(([sfx,ivs,lbl,desc])=>{ const fr=voice(r,ivs,0); const names=ivs.map(i=>NOTES[(r+i)%12]).join(' '); const form=ivs.map(i=>lbl[i]??EXTLBL[i]).join(' ');
+  const cards=list.map(([sfx,ivs,lbl,desc])=>{ const fr=voice(r,ivs,0); const names=ivs.map(i=>spellDeg(nm,r,i,lbl[i]??EXTLBL[i])).join(' '); const form=ivs.map(i=>lbl[i]??EXTLBL[i]).join(' ');
     return `<div class="triad">${fr?voiceBox(r,fr,lbl):'<div class="cap">no four-note voicing in reach</div>'}<div class="cap"><b>${nm}${sfx}</b> · ${form}<br>${names}<br><span style="font-size:12px">${desc}</span></div></div>`; }).join('');
   document.getElementById('ext').innerHTML=`<h2><span>Extensions <small>${nm}${SUFFIX[state.quality]} and what sits above the 7th — root in the bass, nearest the ${state.pos==='open'?'open position':state.shape+' shape'}</small></span></h2><div class="row">${cards}</div>
     <p class="note">9 = the 2nd an octave up, 11 = the 4th, 13 = the 6th. Six strings won't hold seven notes, so drop the 5th first (it adds nothing), then the root if a bass player has it: a 9 chord is R 3 b7 9, a 13 chord is R 3 b7 13. The 3rd and 7th say what kind of chord it is; the extension is the colour on top. Ringed notes are the extensions; Notes/Intervals follows the Labels toggle.</p>`;
@@ -2049,7 +2053,7 @@ function tabSvg(events, chordMarks, groups, opts){ const perBeat=(opts&&opts.per
     o+=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" rx="6" fill="none" stroke="var(--tone)" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>`; }
   const GEN={0:'R',1:'b2',2:'2',3:'b3',4:'3',5:'4',6:'b5',7:'5',8:'b6',9:'6',10:'b7',11:'7'};
   events.forEach((e,j)=>{ if(e.rest) return; const x=tl+j*cw+cw/2;
-    const eq=e.cq||state.quality, col=i=>e.cq?bbCol(i,eq,e.c9):colour(i);   // e.cr / e.cq: colour and label this event by its own chord instead of the key
+    const eq=e.cq||state.quality, col=i=>e.c9col&&i===e.c9?e.c9col:e.cq?bbCol(i,eq,e.c9):colour(i);   // e.cr / e.cq: colour and label this event by its own chord instead of the key
     for(const n of (e.notes||[e])){ const y=top+(5-n.s)*sp, i=n.x?0:(e.cq?(pc(n.s,n.f)-e.cr+12)%12:iv(n.s,n.f)), wd=String(n.f).length>1?17:9;
       if(n.x){ gaps+=`<rect x="${x-6}" y="${y-7}" width="12" height="14" fill="#000"/>`; o+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">x</text>`; }
       else if(n.hide) o+=`<rect x="${x-6}" y="${y-7}" width="12" height="14" rx="2" fill="var(--tonelight)"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">?</text>`;
@@ -2144,7 +2148,7 @@ function practiceView(){
   // blues boxes
   const bm=boxNotes('minor'), bM=boxNotes('major');
   const tri=(d)=>`${NOTES[(r+sc[d])%12]} ${NOTES[(r+sc[(d+2)%7])%12]} ${NOTES[(r+sc[(d+4)%7])%12]}`;
-  const ROUTINES=[['session','\u2605 Practice session'],['scales','Scale exercises'],['read','Note reading: staff, names and frets'],['intervals','Melodic intervals'],['tp','Triads & pentatonics'],['circle','Circle of 4ths triads'],['p1',lab1.join(' – ')+' with licks'],['p2',lab2.join(' – ')+' in 6ths'],['p3',lab3.join(' – ')+' arpeggios'],['iv25','1–6–2–5 arpeggios in all five shapes'],['blues','12-bar blues'],['comping','Blues comping grips: 7, 9, 13 and 6'],['pop','Pop progressions'],['comp','Composition: Roundhouse Rag and 1-2-3-Stop'],['bg','Bluegrass rhythm: boom-chuck and walks'],['legato','Legato arpeggios (minor cycle)'],['neckrun','Neck run: chord tones across the 5 positions'],['scalepos','Triads through the scale: chord shapes up the neck'],['asd','Arpeggio up, scale down'],['cas','Chord \u2192 arpeggio \u2192 scale'],['pentseq','Pentatonic sequences: groups of 3 and 4 up the neck'],['trname','Triad names against the clock'],['posprog','1–4–5 in every position'],['gt145','Major & minor 1–4–5: three sounds, land on the 3rd'],['mood','Progressions by mood'],['bassline','Descending bass lines'],['tw','One progression, three ways']];
+  const ROUTINES=[['session','\u2605 Practice session'],['scales','Scale exercises'],['read','Note reading: staff, names and frets'],['intervals','Melodic intervals'],['tp','Triads & pentatonics'],['circle','Circle of 4ths triads'],['p1',lab1.join(' – ')+' with licks'],['p2',lab2.join(' – ')+' in 6ths'],['p3',lab3.join(' – ')+' arpeggios'],['iv25','1–6–2–5 arpeggios in all five shapes'],['blues','12-bar blues'],['comping','Blues comping grips: 7, 9, 13 and 6'],['pop','Pop progressions'],['comp','Composition: Roundhouse Rag and 1-2-3-Stop'],['bg','Bluegrass rhythm: boom-chuck and walks'],['legato','Legato arpeggios (minor cycle)'],['neckrun','Neck run: chord tones across the 5 positions'],['scalepos','Triads through the scale: chord shapes up the neck'],['asd','Arpeggio up, scale down'],['cas','Chord \u2192 arpeggio \u2192 scale'],['pentseq','Pentatonic sequences: groups of 3 and 4 up the neck'],['trname','Triad names against the clock'],['posprog','1–4–5 in every position'],['gt145','Major & minor 1–4–5: three sounds, land on the 3rd'],['mood','Progressions by mood'],['bassline','Descending bass lines'],['drop3','Change one note: drop 3 chords'],['tw','One progression, four ways']];
   let h=`<h2><span>Practice routines <small style="font-weight:400;color:var(--muted)">${N(0)} ${mode} \u00b7 ${state.pos==='open'?'open position':state.shape+' shape'} \u00b7 follows the root, quality and shape tabs</small></span>
 </h2>`;
   // ---- the routines as a table of clickable options, in clusters; collapsible, open or closed as last left ----
@@ -2583,6 +2587,7 @@ function practiceView(){
   h+=gtView();
   h+=noteReadView();
   h+=sessionView();
+  h+=drop3Routine();
   h+=threeWaysView(twChords,twTitle);
   const pel=document.getElementById('practice'); pel.innerHTML=h; foldSections(pel); routineThumbs(pel); routineStrips(pel);
   pel.querySelectorAll('.routine').forEach(d=>d.classList.toggle('sec-hidden',d.dataset.routine!==state.routine));
@@ -2645,6 +2650,8 @@ function practiceView(){
   { const g=pel.querySelector('#spGuide'); if(g) g.addEventListener('toggle',()=>{ state.spGuide=g.open; saveSettings(); }); }
   pel.querySelectorAll('[data-spplay]').forEach(b=>b.addEventListener('click',()=>{ state.spPlay=b.dataset.spplay; render(); }));
   // pentatonic sequences
+  pel.querySelectorAll('[data-d3level]').forEach(b=>b.addEventListener('click',()=>{ state.d3Level=+b.dataset.d3level; render(); }));
+  pel.querySelectorAll('[data-d3set]').forEach(b=>b.addEventListener('click',()=>{ state.d3Set=+b.dataset.d3set; render(); }));
   pel.querySelectorAll('[data-iv25level]').forEach(b=>b.addEventListener('click',()=>{ state.iv25Level=+b.dataset.iv25level; render(); }));
   pel.querySelectorAll('[data-caslevel]').forEach(b=>b.addEventListener('click',()=>{ state.casLevel=+b.dataset.caslevel; render(); }));
   { const g=pel.querySelector('#casGuide'); if(g) g.addEventListener('toggle',()=>{ state.casGuide=g.open; saveSettings(); }); }
@@ -2811,7 +2818,65 @@ function shellsView(){
   el.innerHTML=`<h2>Shell voicings <small>${NOTES[state.root]}${SUFFIX[q]} \u00b7 root, 7th and 3rd on the bass strings, the 5th left out \u2014 the comping shapes behind jazz and blues rhythm${state.quality==='major'||state.quality==='minor'?' \u00b7 shown as the 7th chord':''}</small></h2>
     <div class="row">${vs.map(v=>`<div class="triad">${shellBox(state.root,state.quality,v)}<div class="cap">${v.set.map(x=>NOTES[TUNING[x]]).join('')} strings \u00b7 R \u2013 7 \u2013 3</div></div>`).join('')}</div>`;
 }
-// ---------- one progression, three ways ----------
+// ---------- drop 3 voicings: root, 7th, 3rd, 5th from the bottom, one string skipped after the root ----------
+// the shell above plus the 5th on the next string. Offsets are frets from the root's fret; rows: 6th-string root (6-4-3-2), 5th-string root (5-3-2-1)
+const D3={ maj7:{iv:[0,11,4,7],lb:['R','7','3','5'],sfx:'maj7'}, dom7:{iv:[0,10,4,7],lb:['R','b7','3','5'],sfx:'7'}, min7:{iv:[0,10,3,7],lb:['R','b7','b3','5'],sfx:'m7'},
+  m7b5:{iv:[0,10,3,6],lb:['R','b7','b3','b5'],sfx:'m7b5'}, dim7:{iv:[0,9,3,6],lb:['R','bb7','b3','b5'],sfx:'dim7'},
+  dom7s5:{iv:[0,10,4,8],lb:['R','b7','3','#5'],sfx:'7#5'}, maj7s5:{iv:[0,11,4,8],lb:['R','7','3','#5'],sfx:'maj7#5'}, mMaj7:{iv:[0,11,3,7],lb:['R','7','b3','5'],sfx:'m(maj7)'} };
+const D3_SETS=[{st:[0,2,3,4],nm:'6th-string root',shape:'E'},{st:[1,3,4,5],nm:'5th-string root',shape:'A'}];
+function drop3At(root,q,set){ const S=D3_SETS[set], v=D3[q].iv, base=BASEMIDI[S.st[0]], f0=(root-TUNING[S.st[0]]+12)%12;   // every place the grip fits on the neck, lowest first
+  const off=S.st.map((st,k)=>k===0?0:v[k]+base-BASEMIDI[st]+(k===1?0:12)); return [f0,f0+12].map(f=>off.map(o=>f+o)).filter(fr=>Math.min(...fr)>=0&&Math.max(...fr)<=MAX_FRET); }
+const drop3Text=(set,fr)=>[0,1,2,3,4,5].map(s=>{ const k=D3_SETS[set].st.indexOf(s); return k<0?'x':fr[k]; }).join(' ');
+function drop3Box(rootName,root,q,set,fr,ring){ const S=D3_SETS[set], c=D3[q], lo=Math.min(...fr), open=lo===0||lo===1&&Math.max(...fr)<=3;
+  const D=(x,y,r,i)=>{ const l=c.lb[c.iv.indexOf(i)], col=roleColour(l), nt=spellDeg(rootName,root,i,l), txt=state.labels==='note'?nt:l;
+    let o=ring===i?`<circle cx="${x}" cy="${y}" r="${r+3.4}" fill="none" stroke="var(--ink)" stroke-width="2"/>`:'';
+    o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/><text x="${x}" y="${y+r*0.36}" text-anchor="middle" font-size="${r*(txt.length>2?0.85:1.05)}" font-weight="600" fill="#fff">${txt}</text>`;
+    if(state.labels==='note'){ const bx=x+r*0.85, by=y-r*0.85, br=r*0.55; o+=`<circle cx="${bx}" cy="${by}" r="${br}" fill="var(--paper)" stroke="${col}" stroke-width="1.2"/><text x="${bx}" y="${by+br*0.38}" text-anchor="middle" font-size="${br*(l.length>2?0.95:1.2)}" font-weight="700" fill="${col}">${l}</text>`; }
+    return o; };
+  return box(open?0:lo,Math.max((open?0:lo)+3,...fr),S.st.map((s,k)=>({s,f:fr[k],i:c.iv[k]})),new Set([0,1,2,3,4,5].filter(s=>!S.st.includes(s))),D); }
+function drop3View(){ const q=TO7[state.quality], nm=NOTES[state.root]+SUFFIX[q], keep={q:state.quality,shape:state.shape,pos:state.pos};
+  let el=document.getElementById('drop3'); if(!el){ el=document.createElement('div'); el.className='drop2'; el.id='drop3'; document.getElementById('shells').after(el); }
+  state.quality=q;   // the faded parent is the 7th chord itself, in the shape whose root is on the same string
+  const cards=D3_SETS.map((S,k)=>{ const all=drop3At(state.root,q,k); if(!all.length) return ''; const fr=all[0], par=(SHAPES[S.shape][q]||[]).map((o,s)=>o===null?null:{s,o}).filter(Boolean), r0=par.find(n=>n.s===S.st[0]);
+    const ghost=par.map(n=>({s:n.s,f:n.o-r0.o+fr[0],i:0})).filter(n=>n.f>=0).map(n=>({...n,i:iv(n.s,n.f)})), notes=S.st.map((s,j)=>({s,f:fr[j],i:iv(s,fr[j])}));
+    const shared=notes.filter(n=>ghost.some(g=>g.s===n.s&&g.f===n.f)).length, fs=[...notes,...ghost].map(n=>n.f), lo=Math.min(...fs), hi=Math.max(lo+3,...fs);
+    const mute=new Set([0,1,2,3,4,5].filter(s=>!S.st.includes(s))), tag=shared===4?`<span class="ptag full">the ${S.shape} shape with two strings muted</span>`:`<span class="ptag part">${shared} of 4 notes from the ${S.shape} shape</span>`;
+    PLAYER.reg.push({events:[{notes:S.st.map((s,j)=>({s,f:fr[j]})),ring:3}],perBeat:1});
+    return `<div class="triad${shared===4?' fromparent':''}">${box(lo,hi,notes,mute,chordDot,ghost)}<div class="cap"><button class="pb" data-tab="${PLAYER.reg.length-1}" title="play the chord">\u25b6</button> <b>${nm}</b> \u00b7 ${S.nm}<br>${drop3Text(k,fr)}<br>${tag}</div></div>`; }).join('');
+  state.quality=keep.q;
+  el.innerHTML=`<h2>Drop 3 voicings <small>${nm} \u00b7 ${D3[q].lb.join(' \u2013 ')} from the bottom: the shell above with the 5th added on the next string, thumb on the bass, three fingers on the rest${state.quality==='major'||state.quality==='minor'?' \u00b7 shown as the 7th chord':''}</small></h2><div class="row">${cards}</div>
+    <div class="ctl" style="margin-top:10px"><button data-d3go="1">Practise changing one note at a time \u2192</button></div>`;
+  el.querySelector('[data-d3go]').addEventListener('click',()=>{ state.section='practice'; state.routine='drop3'; saveSettings(); render(); window.scrollTo({top:0}); });
+}
+// ---------- practice: change one note at a time through the drop 3 chord types ----------
+const D3_LEVELS=['Five chords, one note at a time','Add the altered chords','2\u20135\u20131, alternating root strings'];
+function drop3Routine(){ const r=state.root, L=Math.min(3,Math.max(1,+state.d3Level||1)), set=+state.d3Set===1?1:0, minor=MINORISH.includes(state.quality);
+  const RN=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'][r], B=(a,v,on,t)=>`<button data-${a}="${v}" class="${on?'on':''}">${t}</button>`;
+  // thumb on the root, then the three upper notes one by one, then thumb and fingers in turn: one bar of eighth notes per chord
+  const bar=c=>{ const v=D3[c.q], n=D3_SETS[c.set].st.map((s,j)=>({s,f:c.fr[j],nm:spellDeg(c.rn,c.root,v.iv[j],v.lb[j])})), X={dom7s5:['dom7',8,'#5'],maj7s5:['maj7',8,'#5'],mMaj7:['min7',11,'7']}[c.q];
+    const tag={cr:c.root,cq:X?X[0]:c.q,...(X?{c9:X[1],c9lbl:X[2],c9col:roleColour(X[2])}:{})}, one=x=>({notes:[x],...tag}), up={notes:n.slice(1),...tag}; return [one(n[0]),one(n[1]),one(n[2]),one(n[3]),one(n[0]),up,one(n[0]),up]; };
+  const tab=list=>{ const per=window.innerWidth<600?2:3; let o=''; for(let a=0;a<list.length;a+=per){ const ev=[], mk=[]; list.slice(a,a+per).forEach(c=>{ mk.push({at:ev.length,name:c.name}); ev.push(...bar(c)); }); o+=`<div class="tabwrap">${tabSvg(ev,mk)}</div>`; } return o; };
+  const card=(c,cap)=>`<div class="cb" style="text-align:center">${drop3Box(c.rn,c.root,c.q,c.set,c.fr,c.ring)}<div class="nm">${c.name}</div><div class="fn">${drop3Text(c.set,c.fr)}<br>${cap}</div></div>`;
+  let h=`<div class="routine" data-routine="drop3"><div class="prog"><h3>Change one note: drop 3 chords <small>${L===3?`2\u20135\u20131 in ${NOTES[r]} ${minor?'minor':'major'}`:`every chord on ${RN}, ${D3_SETS[set].nm}`} \u00b7 Level ${L}: ${D3_LEVELS[L-1]}</small></h3>`;
+  h+=`<div class="ctl" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;padding:8px 10px;background:var(--panel);border-radius:8px"><span class="lbl">Level</span>${D3_LEVELS.map((t,k)=>B('d3level',k+1,L===k+1,`${k+1} \u00b7 ${t}`)).join('')}${L<3?`<span class="lbl" style="margin-left:8px">Root on</span>${D3_SETS.map((S,k)=>B('d3set',k,set===k,k?'5th string':'6th string')).join('')}`:''}</div>`;
+  const grid=x=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:10px 0">${x}</div>`;
+  if(L<3){ const seq=L===1?['maj7','dom7','min7','m7b5','dim7']:['maj7','maj7s5','dom7s5','dom7','min7','mMaj7','maj7'];
+    // one place on the neck where every chord of the level fits, so only the changing finger moves
+    const oct=[0,1].find(o=>seq.every(q=>{ const f0=(r-TUNING[D3_SETS[set].st[0]]+12)%12+12*o; return drop3At(r,q,set).some(fr=>fr[0]===f0); }))||0, f0=(r-TUNING[D3_SETS[set].st[0]]+12)%12+12*oct;
+    const list=seq.map((q,k)=>{ const p=k?D3[seq[k-1]]:null, c=D3[q], j=p?c.iv.findIndex((x,m)=>x!==p.iv[m]):-1, fr=drop3At(r,q,set).find(x=>x[0]===f0);
+      const w={1:'7th',2:'3rd',3:'5th'}[j], cap=j<0?'start here':`${w} ${c.iv[j]>p.iv[j]?'up':'down'} a fret: ${spellDeg(RN,r,p.iv[j],p.lb[j])} \u2192 ${spellDeg(RN,r,c.iv[j],c.lb[j])}`;
+      return {root:r,rn:RN,q,set,fr,ring:j<0?null:c.iv[j],name:RN+c.sfx,cap}; });
+    h+=grid(list.map(c=>card(c,c.cap)).join(''))+tab(list);
+    h+=`<p class="note">${L===1?'<b>Level 1:</b> five chord types from one grip. Each step lowers one note by a fret (ringed); everything else stays the same. Say what moves before you move it: 7th, 3rd, 5th, 7th.':'<b>Level 2:</b> a loop of six chord types that ends where it began, still one note at a time. The #5 leans up, the b7 settles it, and m(maj7) is the minor chord with the major 7th left ringing.'} Thumb on the root, index, middle and ring on the other three; mute the string you skip with the side of the fretting finger. Start at 60 bpm, then run it backwards.</p>`;
+  } else { const deg=minor?[[2,'m7b5'],[7,'dom7'],[0,'min7']]:[[2,'min7'],[7,'dom7'],[0,'maj7']];
+    const path=first=>{ const sets=[first,1-first,first], opt=deg.map(([d,q],k)=>drop3At((r+d)%12,q,sets[k])); let best=null;
+      for(const a of opt[0]) for(const b of opt[1]) for(const c of opt[2]){ const m=x=>(Math.min(...x)+Math.max(...x))/2, cost=Math.abs(m(a)-m(b))+Math.abs(m(b)-m(c))+m(a)*.05; if(!best||cost<best.cost) best={cost,fr:[a,b,c]}; }
+      return deg.map(([d,q],k)=>{ const root=(r+d)%12, rn=NOTES[root]; return {root,rn,q,set:sets[k],fr:best.fr[k],name:rn+D3[q].sfx}; }); };
+    [0,1].forEach(f=>{ const list=path(f), a=spellDeg(list[0].rn,list[0].root,10,'b7'), b=spellDeg(list[1].rn,list[1].root,4,'3');
+      h+=`<div class="lick" style="margin-top:12px"><b>Starting on the ${f?'5th':'6th'} string</b> \u00b7 ${list.map(c=>c.name).join(' \u2013 ')} \u00b7 listen for ${a} falling to ${b} on the first change</div>${grid(list.map((c,k)=>card(c,`${['2','5','1'][k]} \u00b7 root on the ${c.set?'5th':'6th'} string`)).join(''))}${tab(list)}`; });
+    h+=`<p class="note"><b>Level 3:</b> the root swaps between the 6th and 5th strings, so the hand barely travels. The 7th of each chord drops into the 3rd of the next, which is what makes the change sound inevitable. Change the root above and take it round the keys; pick a minor quality for the minor 2\u20135\u20131.</p>`; }
+  return h+'</div></div>'; }
+// ---------- one progression, four ways ----------
 function triadsOn(cr,q,set){ const tones=CHORD[q].slice(0,3), out=[];
   for(let fa=0;fa<=15;fa++) for(let fb=Math.max(0,fa-3);fb<=fa+3;fb++) for(let fc=Math.max(0,fa-3);fc<=fa+3;fc++){
     const is=[pc(set[0],fa),pc(set[1],fb),pc(set[2],fc)].map(x=>(x-cr+12)%12);
@@ -2835,12 +2900,15 @@ function threeWaysView(chords,title){
     return {svg,nm,sub}; });
   const shellRow=chords.map(c=>{ const vs=shellsFor(c.root,c.q); if(!vs.length) return null; const v=vs.reduce((a,b)=>Math.abs(b.min-target)<Math.abs(a.min-target)?b:a); return {svg:shellBox(c.root,c.q,v),nm:NOTES[c.root]+SUFFIX[TO7[c.q]]}; });
   const row=(lbl,items)=>`<div class="tw-row"><div class="tw-lbl">${lbl}</div>${items.map(x=>x?`<div class="cb">${x.svg}<div class="nm">${x.nm}</div>${x.sub?`<div class="fn">${x.sub}</div>`:''}</div>`:'<div class="cb"></div>').join('')}</div>`;
-  let h=`<div class="routine" data-routine="tw"><div class="prog"><h3>One progression, three ways <small>${title} \u00b7 the same chords as open or CAGED chords, as close-voiced triads on the top three strings, and as shell voicings</small></h3>`;
+  let h=`<div class="routine" data-routine="tw"><div class="prog"><h3>One progression, four ways <small>${title} \u00b7 the same chords as open or CAGED chords, as close-voiced triads on the top three strings, as shell voicings, and as drop 3 voicings</small></h3>`;
   h+=`<div class="ctl" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="lbl">Progression</span>${[['p1','I \u2013 IV \u2013 V'],['p2','6ths progression'],['p3','ii \u2013 V \u2013 I'],['blues','12-bar blues'],['mood','Current mood']].map(([id,nm])=>`<button data-tw="${id}" class="${state.twProg===id?'on':''}">${nm}</button>`).join('')}</div>`;
   h+=row('Chords',chords.map(c=>({svg:chordBox(c.root,c.q),nm:c.name})));
   h+=row('Triads',triRow);
   h+=row('Shells',shellRow);
-  h+=`<p class="note">The triad row picks each chord's inversion so the hand moves as little as possible from the chord before, starting near the ${state.pos==='open'?'open position':state.shape+' shape'} box \u2014 that is voice leading, and it is why the row stays in one area of the neck. Slash names give the bass note. Shells drop the 5th and keep root, 7th and 3rd, so every chord's character sits in three notes. Play the progression each way in turn, then mix them.</p></div></div>`;
+  // drop 3: whichever root string keeps the hand nearest the chord before
+  let d3prev=target; h+=row('Drop 3',chords.map(c=>{ const q=TO7[c.q], opts=[0,1].flatMap(k=>drop3At(c.root,q,k).map(fr=>({k,fr,m:(Math.min(...fr)+Math.max(...fr))/2}))); if(!opts.length) return null;
+    const v=opts.reduce((a,b)=>Math.abs(b.m-d3prev)<Math.abs(a.m-d3prev)?b:a); d3prev=v.m; const rn=NOTES[c.root]; return {svg:drop3Box(rn,c.root,q,v.k,v.fr),nm:rn+SUFFIX[q]}; }));
+  h+=`<p class="note">The triad row picks each chord's inversion so the hand moves as little as possible from the chord before, starting near the ${state.pos==='open'?'open position':state.shape+' shape'} box \u2014 that is voice leading, and it is why the row stays in one area of the neck. Slash names give the bass note. Shells drop the 5th and keep root, 7th and 3rd, so every chord's character sits in three notes. Drop 3 puts the 5th back on top of the shell. Play the progression each way in turn, then mix them.</p></div></div>`;
   return h;
 }
 
@@ -4105,7 +4173,7 @@ function iv25View(){ const r=state.root, L=Math.min(3,Math.max(1,+state.iv25Leve
 const ROUTINE_GROUPS=[
   ['Start here',['session']],
   ['Scales, notes and intervals',['scales','read','intervals','pentseq']],
-  ['Triads and chord shapes',['tp','trname','circle','scalepos','neckrun']],
+  ['Triads and chord shapes',['tp','trname','circle','scalepos','neckrun','drop3']],
   ['Arpeggios',['cas','asd','p3','iv25','legato']],
   ['Progressions and licks',['posprog','gt145','p1','p2','pop','mood','bassline','tw']],
   ['Blues, bluegrass and pieces',['blues','comping','bg','comp']]];
@@ -4403,11 +4471,11 @@ const SESSION={ blocks:[], idx:-1, remaining:0, running:false, timer:null, total
 // ---------- daily plan link: #plan=<base64url JSON> (from the Guitar Daily page) or the short #gd=... form (from its morning email) opens the page on a ready-made session ----------
 // JSON shape: {d:'2026-10-11', t:'title', u:'https://claude.ai/... page to tick it off', b:[{m:minutes, t:'title', w:'what to do', a:{routine, root, quality, shape, bpm, popFrom, bluesFrom, legFrom, runMelodic, ppDensity, ppStart, set:{...routine options}}}]}; add &go=2 to open block 2 straight away
 const DAYPLAN={ date:'', title:'', back:'' };
-const PLAN_ROUTINES=['read','scales','intervals','tp','circle','p1','p2','p3','blues','pop','comp','bg','legato','neckrun','posprog','mood','bassline','tw','pentseq','trname','gt145'], PLAN_QUALS=['major','minor','dom7','maj7','min7','m7b5','dim7'];
+const PLAN_ROUTINES=['read','scales','intervals','tp','circle','p1','p2','p3','blues','pop','comp','bg','legato','neckrun','posprog','mood','bassline','tw','drop3','pentseq','trname','gt145'], PLAN_QUALS=['major','minor','dom7','maj7','min7','m7b5','dim7'];
 function planEsc(s,n){ return String(s==null?'':s).slice(0,n||160).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function planDecode(raw){ try{ let t=decodeURIComponent(raw).trim(); if(t.charAt(0)!=='{'){ t=t.replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; t=new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0))); } return JSON.parse(t); }catch(e){ return null; } }
 const GD_PAGE='';   // the separate Guitar Daily page was retired on 5 Dec 2026: the lesson lives in the Guitar Daily tab
-const PLAN_NAMES={read:'Note reading',scales:'Scale exercises',intervals:'Melodic intervals',tp:'Triads and pentatonics',circle:'Circle of 4ths triads',p1:'1-4-5 with licks',p2:'6ths',p3:'2-5-1 arpeggios',blues:'12-bar blues',pop:'Pop progression',comp:'Roundhouse Rag and 1-2-3-Stop',bg:'Bluegrass rhythm',legato:'Legato etude',neckrun:'Neck run',posprog:'1-4-5 in every position',mood:'Progressions by mood',bassline:'Descending bass lines',tw:'One progression, three ways',pentseq:'Pentatonic sequences',trname:'Triad names against the clock',gt145:'Major & minor 1-4-5'};
+const PLAN_NAMES={read:'Note reading',scales:'Scale exercises',intervals:'Melodic intervals',tp:'Triads and pentatonics',circle:'Circle of 4ths triads',p1:'1-4-5 with licks',p2:'6ths',p3:'2-5-1 arpeggios',blues:'12-bar blues',pop:'Pop progression',comp:'Roundhouse Rag and 1-2-3-Stop',bg:'Bluegrass rhythm',legato:'Legato etude',neckrun:'Neck run',posprog:'1-4-5 in every position',mood:'Progressions by mood',bassline:'Descending bass lines',tw:'One progression, four ways',drop3:'Change one note: drop 3 chords',pentseq:'Pentatonic sequences',trname:'Triad names against the clock',gt145:'Major & minor 1-4-5'};
 // the short form used in the morning email: #gd=2026-10-10;go=2;scales:m=3,root=0,quality=major,shape=E,bpm=60,t=Scale_exercise_1;legato:m=6,legFrom=49 (blocks split by ; and options by , with any other option name treated as a routine option; go=N opens block N; in a title _ is a space and ~2C a character code)
 function planFromCompact(raw){ const parts=String(raw).split(';'), d=parts.shift(), CORE=['root','quality','shape','bpm','popFrom','bluesFrom','legFrom','runMelodic','ppDensity','ppStart'];
   const b=parts.filter(x=>x&&!/^go=\d+$/.test(x)).map(seg=>{ const i=seg.indexOf(':'), a={routine:i<0?seg:seg.slice(0,i),set:{}}, blk={a};
@@ -4573,8 +4641,8 @@ function gdBaseline(dateS,prog,len){ if(gdIsV2(dateS)) return gdBaselineV2(dateS
       how:{1:'Major, minor and 7 chords in one shape. Play each, then only the notes that change, and sing the difference.',2:'The three grips that live in one position, then strum the changes and sing the landing note before each chord.',3:'Play line A, then line B with the approach notes. Then improvise, but start every chord on its 3rd.',4:'Once through in every position, then the stairstep: one position higher at every chord.',5:'Strum the tune, play the line, then keep only the landing notes and improvise the rest.'}[lv],
       goal:{1:'Hear which note changes without looking',2:'Name the landing note before each change',3:'Every chord starts on its 3rd, in time',4:'The changes in all five positions without stopping',5:'Twice round the tune, landing every change'}[lv],
       apply:{routine:'gt145',root:sroot,quality:squal,shape:box,set:{gtLevel:lv,gtSound:snd,gtTune:tune}}}; };
-  const chTw=()=>({title:`One progression, three ways: ${key}`, how:'The same chords as open or CAGED grips, as close triads on the top three strings, then as shell voicings. Once through each.',
-      goal:'No pause between the three versions', apply:{routine:'tw',root,quality:'major',shape:box,set:{twProg:['p1','p2','p3','blues'][gdMod(wk,4)]}}});
+  const chTw=()=>({title:`One progression, four ways: ${key}`, how:'The same chords as open or CAGED grips, as close triads on the top three strings, as shell voicings, then as drop 3 voicings. Once through each.',
+      goal:'No pause between the four versions', apply:{routine:'tw',root,quality:'major',shape:box,set:{twProg:['p1','p2','p3','blues'][gdMod(wk,4)]}}});
   const playRag=part=>({title:'Roundhouse Rag: '+{A:'A section',B:'the bridge',all:'the whole piece'}[part],
       how:{A:'A section only, slowly, thumb steady on the bass.',B:'The bridge on its own, then A into the bridge.',all:'The whole piece, A, bridge, A, at whatever tempo is clean.'}[part], goal:'Steady thumb all the way through', apply:{routine:'comp'}});
   const playBass=pat=>({title:`Descending bass line in ${GD_NOTE[root]}`, how:'The bass line alone first, then thumb on the bass and fingers on the chords above it.', goal:'Bass notes ring into each other',
@@ -4838,7 +4906,7 @@ function dailyView(){ const el=document.getElementById('daily'); if(!el) return;
   el.innerHTML=h; const ta=el.querySelector('#gdNote'); if(ta) ta.value=gdDay(GD.day).note||''; const out=el.querySelector('#gdOut'); if(out) out.value=JSON.stringify(gdExport()); }
 
 // ---------- section tabs (one section visible at a time, no scrolling) ----------
-const SECTIONS=[['daily','Guitar Daily',['daily']],['shapes','Position',['grid','posPractice']],['castab','Chord → arpeggio → scale',['casTab']],['cowboy','Cowboy chords',['cowboy']],['triads','Triads & voicings',['triads','shells','drop2','ext','slash']],['numsys','Chord numbers',['numsys']],['modes','Modes',['modes']],['intervals','Scale in intervals',['dyads','seq']],['practice','Practice',['practice']],['listen','Listen',['listen']],['metro','Metronome',['metro']],['study','Study a piece',['study']]];
+const SECTIONS=[['daily','Guitar Daily',['daily']],['shapes','Position',['grid','posPractice']],['castab','Chord → arpeggio → scale',['casTab']],['cowboy','Cowboy chords',['cowboy']],['triads','Triads & voicings',['triads','shells','drop3','drop2','ext','slash']],['numsys','Chord numbers',['numsys']],['modes','Modes',['modes']],['intervals','Scale in intervals',['dyads','seq']],['practice','Practice',['practice']],['listen','Listen',['listen']],['metro','Metronome',['metro']],['study','Study a piece',['study']]];
 function sectionsView(){
   const nav=document.getElementById('sections');
   nav.innerHTML=SECTIONS.map(([id,nm])=>`<button data-sec="${id}" class="${state.section===id?'on':''}">${nm}</button>`).join('')+`<button data-neck="1" class="necktoggle">${state.neckHidden?'Show neck':'Hide neck'}</button>`;
@@ -4942,7 +5010,7 @@ const THUMB_RT=['scales','intervals','read','cas','asd','p1','pop','mood','bassl
 // left off the ones with a key of their own or that move through all twelve keys
 const STRIP_SKIP=['comp','bg','legato','circle','session','trname'];
 function routineStrips(pel){ const minor=MINORISH.includes(state.quality), strip=keyStrip(state.root,minor,false);
-  pel.querySelectorAll('.routine').forEach(R=>{ if(STRIP_SKIP.includes(R.dataset.routine)) return;
+  pel.querySelectorAll('.routine').forEach(R=>{ if(STRIP_SKIP.includes(R.dataset.routine)||(R.dataset.routine==='drop3'&&(+state.d3Level||1)<3)) return;
     const H=R.querySelector(':scope>h3')||R.querySelector(':scope>.prog>h3'); if(!H) return;
     const d=document.createElement('div'); d.className='rtstrip'; d.innerHTML=strip; H.insertAdjacentElement('afterend',d); }); }
 function routineThumbs(pel){
@@ -5084,6 +5152,7 @@ function render(){ PLAYER.reg=[]; stopPlayback(); saveSettings();
     el.innerHTML=`<h2>Four-note voicings <small>drop-2 style, one chord tone per string, within reach of this position</small></h2><div class="row">${d2.map(x=>`<div class="triad${x.shared===4?' fromparent':''}">${x.svg}<div class="cap">${x.cap}</div></div>`).join('')}</div>`;
   } else if(el) el.remove();
   shellsView();
+  drop3View();
   extView();
   slashView();
   numsysView();

@@ -9,6 +9,7 @@
 <!-- version 2026-11-21g: bolder cluster headings in the Practice routines table -->
 <!-- version 2026-11-21f: Practice routines chosen from a table of buttons in their clusters (collapsible) instead of a drop-down -->
 <!-- version 2026-11-21e: Practice routine list grouped into clusters — Start here; Scales, notes and intervals; Triads and chord shapes; Arpeggios; Progressions and licks; Blues, bluegrass and pieces -->
+<!-- version 2026-12-31a: new Practice routine “Arpeggios round the circle: five levels” (Arpeggios group), 2–5–1–4–7–3–6 in any key and shape; idea from @raphabragaguitar's 5 Levels of Arpeggios reel, lines original -->
 <!-- version 2026-12-30b: new Practice routine “Blues phrasing: grip, answer, double stops” (four levels): original licks built on phrasing ideas from @grabpfleger3200's Instagram reels, with slides and hammer-ons in place of string bends for acoustic -->
 <!-- version 2026-12-30a: Drop 3 voicings (root, 7th, 3rd, 5th: the shell plus one note) on the Triads & voicings tab; new Practice routine “Change one note: drop 3 chords” (three levels); a drop 3 row in One progression, now four ways; maj7#5 added to Extensions, and extension notes spelled by letter (C7#5 has G#, C7#9 has D#) -->
 <!-- version 2026-12-27a: new Practice routine “1–6–2–5 arpeggios in all five shapes” (Arpeggios group): Imaj7 – vim7 – iim7 – V7 as chord-tone lines inside each CAGED shape, three levels -->
@@ -329,6 +330,7 @@
   .practice .rtthumb-fig .formula{display:none}
   .practice .rtthumb-cap{font-size:13px;color:var(--muted);line-height:1.5}
   .practice .rtthumb-cap b{color:var(--ink)}
+  @media (max-width:600px){.practice .rtthumb{flex-wrap:wrap}}
   .practice details.scx>summary.lick{cursor:pointer;list-style:none}
   .practice details.scx>summary.lick::-webkit-details-marker{display:none}
   .practice details.scx>summary.lick::before{content:'\25B6';display:inline-block;color:#000;font-size:12px;margin-right:8px;transition:transform .15s}
@@ -639,7 +641,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2026.12.30b',date:'30 Dec 2026'};
+const SITE_VERSION={num:'2026.12.31a',date:'31 Dec 2026'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -657,12 +659,12 @@ const QNAME = {major:'major',minor:'minor',dom7:'dominant 7th',maj7:'major 7th',
 const SUFFIX = {major:'',minor:'m',dom7:'7',maj7:'maj7',min7:'m7',m7b5:'m7b5',dim7:'dim7'};
 const SCALENAME = {major:'major',minor:'natural minor',dom7:'Mixolydian',maj7:'major (Ionian)',min7:'natural minor (Aeolian)',m7b5:'Locrian',dim7:'diminished (whole–half)'};
 
-const state = { d3Level:1, d3Set:0, bpLevel:1, bpSet:0, iv25Level:1, casLevel:1, casGuide:false, asLevel:1, asExt:'7', asStart:'R', asProg:'145', asGuide:false, root:0, quality:'major', shape:'E', labels:'note', key:0, keyMode:'major', pos:'caged', register:'low', dyad:2, pair:[4,5], dyadView:'neck', dyPlay:'together', seqDir:'asc', seqRange:'box', tabFlip:false, section:'shapes', neckHidden:false, dsPair:[4,5], dsMode:'box', mood:0, routine:'scales', twProg:'p1', popProg:'k1', popVoice:'std', popLick:'basic', popRun:'basic', popPentFollow:false, popArtic:false, popSeed:1, ppMove:'v', ppLine:'tones', c123Prog:0, c123Seed:1, popBorrow:false, popPass:false, bluesPass:false, bluesTurn:'std', bluesEnd:'none', popSec:false, popCasc:'low', bluesSolo:'box', blPat:0, popMajV:false, legSlide:false, bgLevel:1, bgLoop:true, guideOpen:false, circSet:0, circQ:'major', circDir:'fourths', circIdx:0, circBeats:2, circSound:'both', circLoop:true, shapeLinks:true, magnifier:false, neckAll:false, neckDir:'h', popRandKey:true, popRandShape:true, popHist:(()=>{try{return JSON.parse(localStorage.getItem('caged-popHist')||'[]')}catch(e){return []}})(), bluesVar:0, legPat:0, legCyc:0, runMelodic:true, ppDensity:5, ppStart:0, boogieOpen:true, bluesSolo:false, popHistIdx:(()=>{try{const v=+localStorage.getItem('caged-popHistIdx');return isNaN(v)?-1:v}catch(e){return -1}})(), modeId:'ionian', harm:false, ivHide:false, ivQuiz:null, ivRevealed:[], ivLevel:1, tpShape:'all' };
+const state = { caLevel:1, d3Level:1, d3Set:0, bpLevel:1, bpSet:0, iv25Level:1, casLevel:1, casGuide:false, asLevel:1, asExt:'7', asStart:'R', asProg:'145', asGuide:false, root:0, quality:'major', shape:'E', labels:'note', key:0, keyMode:'major', pos:'caged', register:'low', dyad:2, pair:[4,5], dyadView:'neck', dyPlay:'together', seqDir:'asc', seqRange:'box', tabFlip:false, section:'shapes', neckHidden:false, dsPair:[4,5], dsMode:'box', mood:0, routine:'scales', twProg:'p1', popProg:'k1', popVoice:'std', popLick:'basic', popRun:'basic', popPentFollow:false, popArtic:false, popSeed:1, ppMove:'v', ppLine:'tones', c123Prog:0, c123Seed:1, popBorrow:false, popPass:false, bluesPass:false, bluesTurn:'std', bluesEnd:'none', popSec:false, popCasc:'low', bluesSolo:'box', blPat:0, popMajV:false, legSlide:false, bgLevel:1, bgLoop:true, guideOpen:false, circSet:0, circQ:'major', circDir:'fourths', circIdx:0, circBeats:2, circSound:'both', circLoop:true, shapeLinks:true, magnifier:false, neckAll:false, neckDir:'h', popRandKey:true, popRandShape:true, popHist:(()=>{try{return JSON.parse(localStorage.getItem('caged-popHist')||'[]')}catch(e){return []}})(), bluesVar:0, legPat:0, legCyc:0, runMelodic:true, ppDensity:5, ppStart:0, boogieOpen:true, bluesSolo:false, popHistIdx:(()=>{try{const v=+localStorage.getItem('caged-popHistIdx');return isNaN(v)?-1:v}catch(e){return -1}})(), modeId:'ionian', harm:false, ivHide:false, ivQuiz:null, ivRevealed:[], ivLevel:1, tpShape:'all' };
 // ---------- settings memory: the page reopens the way it was left (key, shape, routine and every routine option) ----------
 { const v=document.getElementById('siteVer'); if(v) v.textContent='Version '+SITE_VERSION.num+' \u00b7 updated '+SITE_VERSION.date; }
 const SAVE_KEYS=['scOpen','secOpen','dyPlay','section','routine','root','key','keyMode','quality','shape','pos','register','labels','tpShape','ivLevel','mood','twProg','dsMode','dsPair','runMelodic','boogieOpen',
   'popProg','popVoice','popLick','popRun','popPentFollow','popArtic','popCasc','popBorrow','popPass','popSec','popMajV','popSeed','popRandKey','popRandShape',
-  'gtLevel','gtSound','gtTune','gtGuide','ppMove','ppStart','ppDensity','ppLine','ppGuide','ppStudy','readLevel','readGuide','spGuide','spSet','spInv','spInvShape','spPlay','spChord','psGroup','psDir','psShape','psGuide','rtMenuOpen','d3Level','d3Set','bpLevel','bpSet','iv25Level','casLevel','casGuide','asLevel','asExt','asStart','asProg','asGuide','trnQ','trnShuffle','trnSeed','trnBest','trnGuide','compLevel','compView','compExt','compGuide','c123Prog','c123Seed','bluesVar','bluesPass','bluesTurn','bluesEnd','bluesSolo','bluesMode','bbMat','bbStart','bbDir','bbShadow','bbLoop','bbBack','bbProg','bbNinth','bbSlide','blPat','legPat','legCyc','legSlide','bgLevel','bgLoop','circSet','circQ','circDir','circIdx','circBeats','circSound','circLoop','shapeLinks','neckAll','neckDir','studyRoot','studyScale','studyChords','studyFrets','studyZoom','studyOverlay','studyShapeIdx','studyGap','studyOvMode','studyFull','studyMinor','studyTab','studyTabMode','studyOp','studyShow','studyView','studyPdfZoom','studyDeg','studyOpen'];
+  'gtLevel','gtSound','gtTune','gtGuide','ppMove','ppStart','ppDensity','ppLine','ppGuide','ppStudy','readLevel','readGuide','spGuide','spSet','spInv','spInvShape','spPlay','spChord','psGroup','psDir','psShape','psGuide','rtMenuOpen','caLevel','d3Level','d3Set','bpLevel','bpSet','iv25Level','casLevel','casGuide','asLevel','asExt','asStart','asProg','asGuide','trnQ','trnShuffle','trnSeed','trnBest','trnGuide','compLevel','compView','compExt','compGuide','c123Prog','c123Seed','bluesVar','bluesPass','bluesTurn','bluesEnd','bluesSolo','bluesMode','bbMat','bbStart','bbDir','bbShadow','bbLoop','bbBack','bbProg','bbNinth','bbSlide','blPat','legPat','legCyc','legSlide','bgLevel','bgLoop','circSet','circQ','circDir','circIdx','circBeats','circSound','circLoop','shapeLinks','neckAll','neckDir','studyRoot','studyScale','studyChords','studyFrets','studyZoom','studyOverlay','studyShapeIdx','studyGap','studyOvMode','studyFull','studyMinor','studyTab','studyTabMode','studyOp','studyShow','studyView','studyPdfZoom','studyDeg','studyOpen'];
 try{ const sv=JSON.parse(localStorage.getItem('caged-settings')||'{}'); for(const k of SAVE_KEYS) if(k in sv&&sv[k]!==null&&sv[k]!==undefined) state[k]=sv[k]; }catch(e){}
 if(state.routine==='ds') state.routine='scales';   // the double-stop routine has been removed
 function saveSettings(){ try{ const o={}; for(const k of SAVE_KEYS) if(state[k]!==undefined) o[k]=state[k]; localStorage.setItem('caged-settings',JSON.stringify(o));
@@ -2149,7 +2151,7 @@ function practiceView(){
   // blues boxes
   const bm=boxNotes('minor'), bM=boxNotes('major');
   const tri=(d)=>`${NOTES[(r+sc[d])%12]} ${NOTES[(r+sc[(d+2)%7])%12]} ${NOTES[(r+sc[(d+4)%7])%12]}`;
-  const ROUTINES=[['session','\u2605 Practice session'],['scales','Scale exercises'],['read','Note reading: staff, names and frets'],['intervals','Melodic intervals'],['tp','Triads & pentatonics'],['circle','Circle of 4ths triads'],['p1',lab1.join(' – ')+' with licks'],['p2',lab2.join(' – ')+' in 6ths'],['p3',lab3.join(' – ')+' arpeggios'],['iv25','1–6–2–5 arpeggios in all five shapes'],['blues','12-bar blues'],['comping','Blues comping grips: 7, 9, 13 and 6'],['phrase','Blues phrasing: grip, answer, double stops'],['pop','Pop progressions'],['comp','Composition: Roundhouse Rag and 1-2-3-Stop'],['bg','Bluegrass rhythm: boom-chuck and walks'],['legato','Legato arpeggios (minor cycle)'],['neckrun','Neck run: chord tones across the 5 positions'],['scalepos','Triads through the scale: chord shapes up the neck'],['asd','Arpeggio up, scale down'],['cas','Chord \u2192 arpeggio \u2192 scale'],['pentseq','Pentatonic sequences: groups of 3 and 4 up the neck'],['trname','Triad names against the clock'],['posprog','1–4–5 in every position'],['gt145','Major & minor 1–4–5: three sounds, land on the 3rd'],['mood','Progressions by mood'],['bassline','Descending bass lines'],['drop3','Change one note: drop 3 chords'],['tw','One progression, four ways']];
+  const ROUTINES=[['session','\u2605 Practice session'],['scales','Scale exercises'],['read','Note reading: staff, names and frets'],['intervals','Melodic intervals'],['tp','Triads & pentatonics'],['circle','Circle of 4ths triads'],['p1',lab1.join(' – ')+' with licks'],['p2',lab2.join(' – ')+' in 6ths'],['p3',lab3.join(' – ')+' arpeggios'],['iv25','1–6–2–5 arpeggios in all five shapes'],['circarp','Arpeggios round the circle: five levels'],['blues','12-bar blues'],['comping','Blues comping grips: 7, 9, 13 and 6'],['phrase','Blues phrasing: grip, answer, double stops'],['pop','Pop progressions'],['comp','Composition: Roundhouse Rag and 1-2-3-Stop'],['bg','Bluegrass rhythm: boom-chuck and walks'],['legato','Legato arpeggios (minor cycle)'],['neckrun','Neck run: chord tones across the 5 positions'],['scalepos','Triads through the scale: chord shapes up the neck'],['asd','Arpeggio up, scale down'],['cas','Chord \u2192 arpeggio \u2192 scale'],['pentseq','Pentatonic sequences: groups of 3 and 4 up the neck'],['trname','Triad names against the clock'],['posprog','1–4–5 in every position'],['gt145','Major & minor 1–4–5: three sounds, land on the 3rd'],['mood','Progressions by mood'],['bassline','Descending bass lines'],['drop3','Change one note: drop 3 chords'],['tw','One progression, four ways']];
   let h=`<h2><span>Practice routines <small style="font-weight:400;color:var(--muted)">${N(0)} ${mode} \u00b7 ${state.pos==='open'?'open position':state.shape+' shape'} \u00b7 follows the root, quality and shape tabs</small></span>
 </h2>`;
   // ---- the routines as a table of clickable options, in clusters; collapsible, open or closed as last left ----
@@ -2588,6 +2590,7 @@ function practiceView(){
   h+=gtView();
   h+=noteReadView();
   h+=sessionView();
+  h+=circArpView();
   h+=drop3Routine();
   h+=phraseView();
   h+=threeWaysView(twChords,twTitle);
@@ -2654,6 +2657,7 @@ function practiceView(){
   // pentatonic sequences
   pel.querySelectorAll('[data-bplevel]').forEach(b=>b.addEventListener('click',()=>{ state.bpLevel=+b.dataset.bplevel; render(); }));
   pel.querySelectorAll('[data-bpset]').forEach(b=>b.addEventListener('click',()=>{ state.bpSet=+b.dataset.bpset; render(); }));
+  pel.querySelectorAll('[data-calevel]').forEach(b=>b.addEventListener('click',()=>{ state.caLevel=+b.dataset.calevel; render(); }));
   pel.querySelectorAll('[data-d3level]').forEach(b=>b.addEventListener('click',()=>{ state.d3Level=+b.dataset.d3level; render(); }));
   pel.querySelectorAll('[data-d3set]').forEach(b=>b.addEventListener('click',()=>{ state.d3Set=+b.dataset.d3set; render(); }));
   pel.querySelectorAll('[data-iv25level]').forEach(b=>b.addEventListener('click',()=>{ state.iv25Level=+b.dataset.iv25level; render(); }));
@@ -4214,12 +4218,59 @@ function iv25View(){ const r=state.root, L=Math.min(3,Math.max(1,+state.iv25Leve
   const t3=c=>N(c.root+CHORD[c.q][1]);
   h+=`<p class="note">${L===1?`<b>Level 1:</b> each chord is root, 3rd, 5th, 7th, octave and back down, eight eighth-notes to the bar, inside the ${shapes[0]} shape. Say the chord name as you change.`:L===2?`<b>Level 2:</b> one unbroken line: the ${prog[0].name} goes up, the next chord starts on its nearest chord tone and goes the other way, and so on. The hand never leaves the ${shapes[0]} shape.`:`<b>Level 3:</b> the same connected line in each of the five shapes, from the C shape near the nut up to the D shape. Learn one shape a week, then join two neighbouring shapes and change position on the chord change.`} Listen for the 3rds: ${prog.map(c=>`${t3(c)} in ${c.name}`).join(', ')}. Start at 60 bpm in quarter notes, then eighths.${MINORISH.includes(state.quality)?` The progression is always in the major key of ${N(r)}; the minor quality tab doesn't change it.`:''}</p></div></div>`;
   state.shape=keep.shape; return h; }
+// ---------- arpeggios round the circle of 4ths: seven chords of one key, five levels (idea: @raphabragaguitar's "5 Levels of Arpeggios"; the lines are worked out here) ----------
+const CA_LEVELS=['From the root','Nearest note','Triads, 7ths and a motif','Chromatic approach','One pattern, seven chords'];
+// steps are counted in chord tones from the starting note ('-' = rest); level 3 pairs a bar led by the 7th arpeggio with a bar led by the triad
+const CA_MOTIF=[{from:1,steps:[0,1,2,3,1,0,-1,'-']},{from:0,steps:[0,1,2,'-',3,2,1,0]}], CA_ZIG=[0,2,1,3,2,4,3,1];
+function circArpLine(L){ const r=state.root, minor=MINORISH.includes(state.quality), keep={q:state.quality};
+  const key=(minor?['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B']:['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'])[r];
+  const prog=(minor?[[5,'min7','4','4m7'],[10,'dom7','b7','b7\u2077'],[3,'maj7','b3','b3maj7'],[8,'maj7','b6','b6maj7'],[2,'m7b5','2','2\u00f8'],[7,'dom7','5','5\u2077'],[0,'min7','R','1m7']]
+    :[[2,'min7','2','2m7'],[7,'dom7','5','5\u2077'],[0,'maj7','R','1maj7'],[5,'maj7','4','4maj7'],[11,'m7b5','7','7\u00f8'],[4,'dom7','3','3\u2077'],[9,'min7','6','6m7']]).map(([d,q,lb,num])=>{ const root=(r+d)%12, rn=spellDeg(key,r,d,lb); return {root,q,num,rn,name:rn+SUFFIX[q]}; });
+  let w={lo:0,hi:4}; if(state.pos!=='open'){ state.quality=minor?'minor':'major'; w=placeShape(state.shape); state.quality=keep.q; w={lo:Math.max(0,w.lo),hi:Math.min(MAX_FRET,w.hi)}; }
+  // every chord tone in the box, low to high; one that falls between two strings' reach is taken a fret outside it
+  const tones=c=>{ const pcs=CHORD[c.q].map(i=>(c.root+i)%12), by={}; const add=(lo,hi)=>{ for(let st=0;st<6;st++) for(let f=Math.max(0,lo);f<=Math.min(MAX_FRET,hi);f++){ const p=BASEMIDI[st]+f; if(pcs.includes(p%12)&&!by[p]) by[p]={s:st,f,p}; } };
+    add(w.lo,w.hi); const ps=Object.keys(by).map(Number), a=Math.min(...ps), z=Math.max(...ps); add(w.lo-1,w.hi+1); return Object.values(by).filter(n=>n.p>=a&&n.p<=z).sort((x,y)=>x.p-y.p).map(n=>({...n,i:(n.p-c.root+1200)%12})); };
+  const ev=[], marks=[]; let last=null;
+  const near=(T,ok)=>{ let b=-1; T.forEach((n,k)=>{ if(ok(n,k)&&(b<0||(last===null?false:Math.abs(n.p-last)<Math.abs(T[b].p-last)))) b=k; }); return b; };
+  const all=prog.map(tones);
+  prog.forEach((c,ci)=>{ const T=all[ci], iv=CHORD[c.q], tag={cr:c.root,cq:c.q}, lab=n=>INTV[c.q][n.i]||'', out=[];
+    const put=(n,ann)=>{ out.push({notes:[{s:n.s,f:n.f,nm:spellDeg(c.rn,c.root,n.i,lab(n)||{1:'b2',3:'b3',4:'3',6:'#4',8:'b6'}[n.i]||'')}],...tag,...(ann?{ann}:{})}); last=n.p; };
+    marks.push({at:ev.length,name:c.name});
+    if(L===1){ const k=T.findIndex(n=>n.i===0), up=T.slice(k,k+5); (up.length===5?[...up,up[3],up[2],up[1]]:[0,1,2,3,2,1,0,1].map(x=>T[Math.min(T.length-1,k+x)])).forEach((n,j)=>put(n,j===0?'R':'')); }
+    else if(ci===6){ const k=near(T,(n,k)=>L===4?n.i===iv[1]&&k>0:n.p!==last), a=T[k]; put(a,lab(a)); if(a.i!==0){ const z=near(T,n=>n.i===0); put(T[z],'R'); } out[out.length-1].ring=5; while(out.length<8) out.push({rest:1}); }
+    else if(L===2){ const d=ci%2?-1:1; let k=last===null?T.findIndex(n=>n.i===0):near(T,n=>n.p!==last), dir=(d>0?T.length-1-k:k)>=3?d:-d; for(let j=0;j<8;j++){ put(T[k],j===0?lab(T[k]):''); if(k+dir<0||k+dir>=T.length) dir=-dir; k+=dir; } }
+    else if(L===3){ const M=CA_MOTIF[ci%2], k=near(T,(n,k)=>n.i===iv[M.from]&&k>=1&&k+3<T.length); M.steps.forEach((x,j)=>x==='-'?out.push({rest:1}):put(T[k+x],j===0?lab(T[k]):'')); }
+    else if(L===4){ const k=near(T,(n,k)=>n.i===iv[1]&&k>=1&&k+2<T.length);
+      // the note a half step below the target, on the same string (above it when the target is an open string or the note has just been played)
+      const app=t=>{ const dn=t.f>0&&t.p-1!==last?-1:1; return {s:t.s,f:t.f+dn,p:t.p+dn,i:(t.p+dn-c.root+1200)%12}; };
+      put(T[k],lab(T[k])); put(T[k+1]); put(T[k+2]); put(app(T[k+1]),'\u2192'); put(T[k+1]); put(T[k]); put(T[k-1]);
+      const N=all[ci+1], niv=CHORD[prog[ci+1].q], nk=near(N,(n,k)=>n.i===niv[1]&&k>=1&&(ci===5||k+2<N.length)); put(app(N[nk]),'\u2192'); }
+    else { const d=ci%2?-1:1, k=last===null?T.findIndex(n=>n.i===0):near(T,(n,k)=>n.p!==last&&(d>0?k+4<T.length:k-4>=0)); CA_ZIG.forEach((x,j)=>put(T[k+d*x],j===0?lab(T[k]):'')); }
+    ev.push(...out); });
+  return {ev,marks,prog,w,key,minor}; }
+function circArpView(){ const L=Math.min(5,Math.max(1,+state.caLevel||1)), {ev,marks,prog,w,key,minor}=circArpLine(L), per=window.innerWidth<600?8:16, open=state.pos==='open', where=open?'open position':state.shape+' shape';
+  let h=`<div class="routine" data-routine="circarp"><div class="prog"><h3>Arpeggios round the circle: five levels <small>${key} ${minor?'minor':'major'} \u00b7 ${where} \u00b7 Level ${L}: ${CA_LEVELS[L-1]}</small></h3>`;
+  h+=`<div class="ctl" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;padding:8px 10px;background:var(--panel);border-radius:8px"><span class="lbl">Level</span>${CA_LEVELS.map((t,k)=>`<button data-calevel="${k+1}" class="${L===k+1?'on':''}">${k+1} \u00b7 ${t}</button>`).join('')}</div>`;
+  // the harmony: a drop 3 grip for each chord, each as near as possible to the box
+  const mid=(w.lo+w.hi)/2, grips=prog.map(c=>[0,1].flatMap(k=>drop3At(c.root,c.q,k).map(fr=>({k,fr,m:(Math.min(...fr)+Math.max(...fr))/2}))).reduce((a,b)=>Math.abs(b.m-mid)<Math.abs(a.m-mid)?b:a));
+  PLAYER.reg.push({events:grips.flatMap(g=>[{notes:D3_SETS[g.k].st.map((st,j)=>({s:st,f:g.fr[j]})),ring:2},{rest:1}]),perBeat:1}); const chIdx=PLAYER.reg.length-1;
+  PLAYER.reg.push({events:ev,perBeat:2}); const allIdx=PLAYER.reg.length-1;
+  h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin:10px 0">${prog.map((c,i)=>`<div class="cb" style="text-align:center">${drop3Box(c.rn,c.root,c.q,grips[i].k,grips[i].fr)}<div class="nm">${c.name}</div><div class="fn">${c.num}</div></div>`).join('')}</div>`;
+  h+=`<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:14px"><span><button class="pb" style="position:static" data-tab="${chIdx}" title="play at the tempo in the header">\u25b6</button> Hear the chords</span><span><button class="pb" style="position:static" data-tab="${allIdx}" title="play at the tempo in the header">\u25b6</button> Play the whole line</span></div>`;
+  for(let a=0;a<ev.length;a+=per) h+=`<div class="tabwrap">${tabSvg(ev.slice(a,a+per),marks.filter(m=>m.at>=a&&m.at<a+per).map(m=>({at:m.at-a,name:m.name})))}</div>`;
+  const T=[`<b>Level 1:</b> every chord from its own root: 1-3-5-7, up to the octave and back. Say the chord name as you land on the root. If this is easy, one pass is enough.`,
+    `<b>Level 2:</b> the same notes with no jumps. Each chord starts on the chord tone closest to where the last one stopped, and the line turns round when it reaches the edge of the shape. The number under each bar's first note tells you which chord tone it is.`,
+    `<b>Level 3:</b> two short ideas take turns. One climbs the 7th arpeggio from the 3rd and falls back through the triad; the other climbs the triad, takes a breath, then comes down from the 7th. Keep the rhythm identical each time so the ear hears the idea, not the exercise.`,
+    `<b>Level 4:</b> an arrow marks an approach note, a half step from the chord tone that follows. Lean on it, then resolve. The last one in each bar lands you on the 3rd of the next chord, right on beat 1.`,
+    `<b>Level 5:</b> one zigzag, two chord tones forward and one back, carried through all seven chords: up in one bar, mirrored down in the next. Alternate index and middle throughout.`][L-1];
+  h+=`<p class="note">${T} Start at 60 bpm, then move to the next shape with the tabs above.</p><p class="note">Each root is a 4th above the last, except the one tritone step from ${prog[3].name} to ${prog[4].name} that keeps you in the key. ${prog[5].name} is the only chord borrowed from outside: its 3rd, ${spellDeg(prog[5].rn,prog[5].root,4,'3')}, pulls you home to ${prog[6].name}.</p><p class="note">Idea from <a href="https://www.instagram.com/reels/DgL-d31x_Zo/" target="_blank" rel="noopener">@raphabragaguitar's 5 Levels of Arpeggios</a>; the lines here are original.</p></div></div>`;
+  return h; }
 // the Practice routine list, in clusters: easiest first within each, and the clusters running from scales to chords to playing over progressions
 const ROUTINE_GROUPS=[
   ['Start here',['session']],
   ['Scales, notes and intervals',['scales','read','intervals','pentseq']],
   ['Triads and chord shapes',['tp','trname','circle','scalepos','neckrun','drop3']],
-  ['Arpeggios',['cas','asd','p3','iv25','legato']],
+  ['Arpeggios',['cas','asd','p3','iv25','circarp','legato']],
   ['Progressions and licks',['posprog','gt145','p1','p2','pop','mood','bassline','tw']],
   ['Blues, bluegrass and pieces',['blues','comping','phrase','bg','comp']]];
 function casView(){ const r=state.root, q=state.quality, open=state.pos==='open', L=Math.min(3,Math.max(1,+state.casLevel||1));
@@ -4516,11 +4567,11 @@ const SESSION={ blocks:[], idx:-1, remaining:0, running:false, timer:null, total
 // ---------- daily plan link: #plan=<base64url JSON> (from the Guitar Daily page) or the short #gd=... form (from its morning email) opens the page on a ready-made session ----------
 // JSON shape: {d:'2026-10-11', t:'title', u:'https://claude.ai/... page to tick it off', b:[{m:minutes, t:'title', w:'what to do', a:{routine, root, quality, shape, bpm, popFrom, bluesFrom, legFrom, runMelodic, ppDensity, ppStart, set:{...routine options}}}]}; add &go=2 to open block 2 straight away
 const DAYPLAN={ date:'', title:'', back:'' };
-const PLAN_ROUTINES=['read','scales','intervals','tp','circle','p1','p2','p3','blues','pop','comp','bg','legato','neckrun','posprog','mood','bassline','tw','drop3','phrase','pentseq','trname','gt145'], PLAN_QUALS=['major','minor','dom7','maj7','min7','m7b5','dim7'];
+const PLAN_ROUTINES=['read','scales','intervals','tp','circle','p1','p2','p3','blues','pop','comp','bg','legato','neckrun','posprog','mood','bassline','tw','drop3','phrase','circarp','pentseq','trname','gt145'], PLAN_QUALS=['major','minor','dom7','maj7','min7','m7b5','dim7'];
 function planEsc(s,n){ return String(s==null?'':s).slice(0,n||160).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function planDecode(raw){ try{ let t=decodeURIComponent(raw).trim(); if(t.charAt(0)!=='{'){ t=t.replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; t=new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0))); } return JSON.parse(t); }catch(e){ return null; } }
 const GD_PAGE='';   // the separate Guitar Daily page was retired on 5 Dec 2026: the lesson lives in the Guitar Daily tab
-const PLAN_NAMES={read:'Note reading',scales:'Scale exercises',intervals:'Melodic intervals',tp:'Triads and pentatonics',circle:'Circle of 4ths triads',p1:'1-4-5 with licks',p2:'6ths',p3:'2-5-1 arpeggios',blues:'12-bar blues',pop:'Pop progression',comp:'Roundhouse Rag and 1-2-3-Stop',bg:'Bluegrass rhythm',legato:'Legato etude',neckrun:'Neck run',posprog:'1-4-5 in every position',mood:'Progressions by mood',bassline:'Descending bass lines',tw:'One progression, four ways',drop3:'Change one note: drop 3 chords',phrase:'Blues phrasing',pentseq:'Pentatonic sequences',trname:'Triad names against the clock',gt145:'Major & minor 1-4-5'};
+const PLAN_NAMES={read:'Note reading',scales:'Scale exercises',intervals:'Melodic intervals',tp:'Triads and pentatonics',circle:'Circle of 4ths triads',p1:'1-4-5 with licks',p2:'6ths',p3:'2-5-1 arpeggios',blues:'12-bar blues',pop:'Pop progression',comp:'Roundhouse Rag and 1-2-3-Stop',bg:'Bluegrass rhythm',legato:'Legato etude',neckrun:'Neck run',posprog:'1-4-5 in every position',mood:'Progressions by mood',bassline:'Descending bass lines',tw:'One progression, four ways',drop3:'Change one note: drop 3 chords',phrase:'Blues phrasing',circarp:'Arpeggios round the circle',pentseq:'Pentatonic sequences',trname:'Triad names against the clock',gt145:'Major & minor 1-4-5'};
 // the short form used in the morning email: #gd=2026-10-10;go=2;scales:m=3,root=0,quality=major,shape=E,bpm=60,t=Scale_exercise_1;legato:m=6,legFrom=49 (blocks split by ; and options by , with any other option name treated as a routine option; go=N opens block N; in a title _ is a space and ~2C a character code)
 function planFromCompact(raw){ const parts=String(raw).split(';'), d=parts.shift(), CORE=['root','quality','shape','bpm','popFrom','bluesFrom','legFrom','runMelodic','ppDensity','ppStart'];
   const b=parts.filter(x=>x&&!/^go=\d+$/.test(x)).map(seg=>{ const i=seg.indexOf(':'), a={routine:i<0?seg:seg.slice(0,i),set:{}}, blk={a};
@@ -5050,7 +5101,7 @@ new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(!
 numeralsToNumbers(document.body);
 // ---------- position thumbnail at the top of the box-based routines (5 Dec 2026) ----------
 // A small copy of the Position tab's Scale diagram (root, quality and shape/position tabs), so the box the exercises use is in view.
-const THUMB_RT=['scales','intervals','read','cas','asd','p1','pop','mood','bassline','gt145'];
+const THUMB_RT=['circarp','scales','intervals','read','cas','asd','p1','pop','mood','bassline','gt145'];
 // the key's scale strip (notes and degrees, 1-3-5 coloured) heading every routine that follows the root and quality tabs (6 Dec 2026);
 // left off the ones with a key of their own or that move through all twelve keys
 const STRIP_SKIP=['comp','bg','legato','circle','session','trname'];

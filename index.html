@@ -9,6 +9,7 @@
 <!-- version 2026-11-21g: bolder cluster headings in the Practice routines table -->
 <!-- version 2026-11-21f: Practice routines chosen from a table of buttons in their clusters (collapsible) instead of a drop-down -->
 <!-- version 2026-11-21e: Practice routine list grouped into clusters — Start here; Scales, notes and intervals; Triads and chord shapes; Arpeggios; Progressions and licks; Blues, bluegrass and pieces -->
+<!-- version 2027-01-01b: “Watch the chord change” at the top of the Position tab: an animated, tappable neck that turns one shape from major through maj7, 7, 6, m6, m7, m7b5 and dim7 a note at a time, in any key and CAGED shape (idea: @rynaylorguitar); and “All five shapes”: five neck thumbnails that enlarge on a click, one shape lit on each, with pentatonic, chord, arpeggio and scale layers and playback -->
 <!-- version 2027-01-01a: Guitar Daily's song list brought level with the Guitar Songs Library (20 blues riffs from Victor Pageard's ebook, plus songs added since) -->
 <!-- version 2026-12-31a: new Practice routine “Arpeggios round the circle: five levels” (Arpeggios group), 2–5–1–4–7–3–6 in any key and shape; idea from @raphabragaguitar's 5 Levels of Arpeggios reel, lines original -->
 <!-- version 2026-12-30b: new Practice routine “Blues phrasing: grip, answer, double stops” (four levels): original licks built on phrasing ideas from @grabpfleger3200's Instagram reels, with slides and hammer-ons in place of string bends for acoustic -->
@@ -642,7 +643,7 @@ const SHAPES = {
   G:{ win:[-3,1],  winMinor:[-3,1],  winPent:[-3,0], winPentMinor:[-3,0], major:[0,-1,-3,-3,-3,0],      minor:[0,-2,-3,-3,null,0],    dom7:[0,-1,-3,-3,-3,-2],     maj7:[0,-1,-3,-3,-3,-1],     dim7:[0,null,-1,0,-1,null],  min7:[0,-2,-3,-3,null,-2],   m7b5:[0,null,0,0,-1,null],   sus2:[0,-3,-3,-3,0,0],       sus4:[0,0,-3,-3,-2,0],       add9:[0,-1,-3,-1,-3,0] },
 };
 // the site's version and date, shown under the title and in the guide: change both here with every update
-const SITE_VERSION={num:'2027.01.01a',date:'1 Jan 2027'};
+const SITE_VERSION={num:'2027.01.01b',date:'1 Jan 2027'};
 const ORDER = ['E','D','C','A','G'];
 // CAGED position numbers, following the site's shape order from the E shape (root on the 6th string) up the neck: E=1, D=2, C=3, A=4, G=5
 const POSN = {E:1,D:2,C:3,A:4,G:5};
@@ -4557,12 +4558,160 @@ function playTab(idx,btn){ const item=PLAYER.reg[idx]; if(!item) return; stopPla
   let cursor=null; if(svg){ cursor=document.createElementNS('http://www.w3.org/2000/svg','rect'); cursor.setAttribute('y',svg.dataset.y||'18'); cursor.setAttribute('height', svg.dataset.h||String(6*34+8)); cursor.setAttribute('width',String(cw)); cursor.setAttribute('fill','var(--fifth)'); cursor.setAttribute('opacity','.14'); cursor.setAttribute('rx','6'); svg.insertBefore(cursor,svg.firstChild); }
   const step=()=>{ const now=c.currentTime; const cur=times.filter(x=>x.t<=now).pop(); if(cursor&&cur){ if(item.at){ const r=item.at(cur.j); cursor.setAttribute('x',String(r.x)); cursor.setAttribute('y',String(r.y)); cursor.setAttribute('width',String(r.w)); cursor.setAttribute('height',String(r.h)); } else cursor.setAttribute('x',String(tl+cur.j*cw)); } if(now>t+0.3){ stopPlayback(); return; } PLAYER.timer=requestAnimationFrame(step); };
   PLAYER.timer=requestAnimationFrame(step); PLAYER.cursor=cursor; }
-function stopPlayback(){ if(typeof CIRC_AUTO!=='undefined'&&CIRC_AUTO.on&&!CIRC_AUTO.starting) circStop(); if(PLAYER.timer) cancelAnimationFrame(PLAYER.timer); PLAYER.timer=null; if(PLAYER.cursor&&PLAYER.cursor.parentNode) PLAYER.cursor.parentNode.removeChild(PLAYER.cursor); PLAYER.cursor=null;
+function stopPlayback(){ if(typeof FIVE!=='undefined'&&FIVE.on&&!FIVE.starting) fiveStop(); if(typeof MORPH!=='undefined'&&MORPH.on&&!MORPH.starting) morphStop(); if(typeof CIRC_AUTO!=='undefined'&&CIRC_AUTO.on&&!CIRC_AUTO.starting) circStop(); if(PLAYER.timer) cancelAnimationFrame(PLAYER.timer); PLAYER.timer=null; if(PLAYER.cursor&&PLAYER.cursor.parentNode) PLAYER.cursor.parentNode.removeChild(PLAYER.cursor); PLAYER.cursor=null;
   if(PLAYER.playing){ PLAYER.playing.btn.textContent='\u25b6'; PLAYER.playing.btn.classList.remove('on'); PLAYER.playing=null; }
   { const bc=document.getElementById('bgCount'); if(bc&&bc.textContent) bc.textContent=''; }
   if(PLAYER.master){ try{ PLAYER.master.gain.cancelScheduledValues(0); PLAYER.master.gain.setValueAtTime(0.0001,PLAYER.ctx.currentTime); PLAYER.master.gain.linearRampToValueAtTime(0.35,PLAYER.ctx.currentTime+0.05); }catch(e){} } }
 document.addEventListener('click',e=>{ const b=e.target.closest('button.pb'); if(!b) return; if(PLAYER.playing&&PLAYER.playing.btn===b){ stopPlayback(); return; } playTab(+b.dataset.tab,b); });
 
+// ---------- Position tab: all five shapes as thumbnails that enlarge (layout idea: @rynaylorguitar's Five Pillars) ----------
+const FIVE={ layer:'pent', show:'all', on:false, starting:false, timers:[], dlg:null };
+const FIVE_TINT={E:'#3f7fc4',D:'#d9902f',C:'#6f9a35',A:'#b0529a',G:'#1f9a9a'};
+const FIVE_LAYERS=[['pent','Pentatonic'],['chord','Chord'],['arp','Arpeggio'],['scale','Scale']];
+const fiveSet=()=>{ const q=state.quality, l=FIVE.layer; return l==='scale'?SCALE[q]:l==='pent'?(PENTA[q]||(q==='dom7'?[0,2,4,7,10]:CHORD[q])):CHORD[q]; };
+// the notes of one shape for the chosen layer, in the same window the Position cards use; of two dots on one pitch only the one nearer the chord shape is kept
+function fiveNotes(nm){ const keep=state.pos; state.pos='caged'; try{ const cf=chordFrets(nm), set=fiveSet(); if(FIVE.layer==='chord') return cf.map((f,s)=>f===null||f<0?null:{s,f,i:iv(s,f)}).filter(Boolean);
+    const {lo,hi}=placeShape(nm,FIVE.layer==='scale'?undefined:'pent'), fr=cf.filter(f=>f!==null&&f>0), a=fr.length?Math.min(...fr):lo, z=fr.length?Math.max(...fr):hi, away=n=>n.f<a?a-n.f:n.f>z?n.f-z:0, by={};
+    for(let s=0;s<6;s++) for(let f=Math.max(0,lo);f<=Math.min(MAX_FRET,hi);f++){ const i=iv(s,f); if(!set.includes(i)) continue; const n={s,f,i}, p=BASEMIDI[s]+f, o=by[p]; if(!o||away(n)<away(o)||(away(n)===away(o)&&Math.abs(f-(lo+hi)/2)<Math.abs(o.f-(lo+hi)/2))) by[p]=n; }
+    return Object.values(by).sort((x,y)=>x.s-y.s||x.f-y.f); } finally { state.pos=keep; } }
+const fiveOrder=()=>{ const keep=state.pos; state.pos='caged'; const o=ORDER.map(n=>[n,placeShape(n).lo]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]); state.pos=keep; return o; };
+function fiveNeck(nm,big){ const ns=fiveNotes(nm), set=fiveSet(), N=MAX_FRET, FW=big?54:22, RG=big?25:9, L=big?34:13, T=big?18:7, R=big?11:3.6, W=L+FW*N+(big?12:4), H=T+RG*5+(big?34:7), x=f=>f===0?L-(big?17:6):L+FW*(f-.5), y=s=>T+RG*(5-s), tint=FIVE_TINT[nm];
+  let o=`<rect x="${L}" y="${T-(big?8:3)}" width="${FW*N}" height="${RG*5+(big?16:6)}" rx="${big?4:2}" fill="var(--wood,#e9e0cc)"/>`;
+  for(let f=1;f<=N;f++){ o+=`<line x1="${L+FW*f}" y1="${T-(big?8:3)}" x2="${L+FW*f}" y2="${T+RG*5+(big?8:3)}" stroke="var(--ink)" stroke-width="${big?1.3:.6}" opacity=".35"/>`; if([3,5,7,9,15,17].includes(f)) o+=`<circle cx="${L+FW*(f-.5)}" cy="${T+RG*2.5}" r="${big?5:2}" fill="var(--ink)" opacity=".12"/>`; if(f===12) o+=[1.5,3.5].map(k=>`<circle cx="${L+FW*(f-.5)}" cy="${T+RG*k}" r="${big?5:2}" fill="var(--ink)" opacity=".12"/>`).join(''); if(big&&[3,5,7,9,12,15,17].includes(f)) o+=`<text x="${L+FW*(f-.5)}" y="${T+RG*5+28}" text-anchor="middle" font-size="13" fill="var(--muted)">${f}</text>`; }
+  o+=`<line x1="${L}" y1="${T-(big?8:3)}" x2="${L}" y2="${T+RG*5+(big?8:3)}" stroke="var(--ink)" stroke-width="${big?6:2.5}"/>`;
+  // the shape's territory, from its lowest to its highest fret on each string
+  const edge=[5,4,3,2,1,0].map(s=>{ const fs=ns.filter(n=>n.s===s).map(n=>n.f); return fs.length?{s,a:Math.min(...fs),b:Math.max(...fs)}:null; }).filter(Boolean), pad=big?R+5:R+2, xl=e=>x(e.a)-pad, xr=e=>x(e.b)+pad;
+  if(edge.length){ const e0=edge[0], e1=edge[edge.length-1], ty=y(e0.s)-pad+(big?2:0), by=y(e1.s)+pad-(big?2:0), pts=[[xl(e0),ty],[xr(e0),ty],...edge.map(e=>[xr(e),y(e.s)]),[xr(e1),by],[xl(e1),by],...edge.slice().reverse().map(e=>[xl(e),y(e.s)])]; o+=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${tint}" fill-opacity=".42" stroke="${tint}" stroke-width="${big?2:1}" stroke-linejoin="round"/>`; }
+  for(let s=0;s<6;s++) o+=`<line x1="${L}" y1="${y(s)}" x2="${L+FW*N}" y2="${y(s)}" stroke="var(--ink)" stroke-width="${big?2.2-s*.27:.8}" opacity=".5"/>`;
+  // the rest of the neck, faded
+  const has=new Set(ns.map(n=>n.s+'.'+n.f)); for(let s=0;s<6;s++) for(let f=0;f<=N;f++){ const i=iv(s,f); if(set.includes(i)&&!has.has(s+'.'+f)) o+=`<circle cx="${x(f)}" cy="${y(s)}" r="${big?R*.82:R*.8}" fill="${i===0?'var(--root)':'var(--ink)'}" opacity="${i===0?.3:.16}"/>${big?`<text x="${x(f)}" y="${y(s)+3.6}" text-anchor="middle" font-size="10" fill="var(--ink)" opacity=".5">${label(i)}</text>`:''}`; }
+  const rt=ns.filter(n=>n.i===0).sort((a,b)=>a.s-b.s); if(rt.length>1) o+=`<polyline points="${rt.map(n=>x(n.f)+','+y(n.s)).join(' ')}" fill="none" stroke="#fff" stroke-width="${big?5:2}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  ns.forEach(n=>{ const ct=CHORD[state.quality].includes(n.i), c=ct?colour(n.i):'#465266'; o+=`<g class="fd" data-fn="${n.s}.${n.f}"><circle cx="${x(n.f)}" cy="${y(n.s)}" r="${R}" fill="${c}" stroke="#fff" stroke-width="${big?1.5:.6}"/>${big?`<text x="${x(n.f)}" y="${y(n.s)+4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" pointer-events="none">${label(n.i)}</text>`:''}</g>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${nm} shape on the whole neck" style="display:block;width:100%;height:auto">${o}</svg>`; }
+const fiveTitle=()=>`${NOTES[state.root]}${SUFFIX[state.quality]} ${FIVE_LAYERS.find(l=>l[0]===FIVE.layer)[1].toLowerCase()}`;
+const fiveLayerBtns=()=>FIVE_LAYERS.map(([k,t])=>`<button data-flayer="${k}" class="${FIVE.layer===k?'on':''}">${t}</button>`).join('');
+function fiveView(){ let el=document.getElementById('five'); if(!el){ el=document.createElement('div'); el.id='five'; document.getElementById('grid').before(el); }
+  el.innerHTML=`<style>#five{background:var(--panel);border-radius:10px;padding:14px 16px;margin:0 0 16px}#five h2{margin:0 0 10px;font-size:15px}#five h2 small{font-weight:400}#five .ft{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px}#five .ft button{display:block;text-align:left;padding:7px 8px 8px;background:var(--paper);border:1.5px solid var(--line,#d5d9e0);border-radius:8px;cursor:zoom-in;color:var(--ink);font:inherit;min-width:0}#five .ft button.cur{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}#five .ft button:hover{border-color:var(--ink)}#five .ft b{font-size:14px}#five .ft span{font-size:12px;color:var(--muted)}#five .sw,#fiveDlg .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+    #fiveDlg{width:min(1120px,96vw);max-width:none;max-height:94vh;border:0;border-radius:12px;padding:16px 18px 18px;background:var(--paper);color:var(--ink);overflow:auto}#fiveDlg::backdrop{background:rgba(15,20,32,.62)}#fiveDlg .fh{display:flex;gap:10px;align-items:center;justify-content:space-between}#fiveDlg h2{margin:0;font-size:20px}#fiveDlg .ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}#fiveDlg .fr{margin:12px 0 0}#fiveDlg .fr h3{margin:0 0 4px;font-size:15px}#fiveDlg .fr h3 small{font-weight:400;color:var(--muted)}#fiveDlg .all .fr{cursor:zoom-in}#fiveDlg .scr{overflow-x:auto}#fiveDlg .fd{cursor:pointer}#fiveDlg .fd.hit circle{stroke:var(--ink);stroke-width:5}@media(max-width:600px){#fiveDlg .one svg{min-width:760px}}</style>
+    <h2>All five shapes <small>${fiveTitle()} \u00b7 click a neck to enlarge it</small></h2>
+    <div class="ctl" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${fiveLayerBtns()}<button data-fopen="all" style="margin-left:6px">Enlarge all five</button></div>
+    <div class="ft">${fiveOrder().map(n=>`<button data-fopen="${n}" class="${state.pos!=='open'&&n===state.shape?'cur':''}" title="Enlarge the ${n} shape"><span class="sw" style="background:${FIVE_TINT[n]}"></span><b>${n} shape</b> <span>${posTxt(n)}</span>${fiveNeck(n,false)}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-flayer]').forEach(b=>b.addEventListener('click',()=>{ FIVE.layer=b.dataset.flayer; fiveView(); }));
+  el.querySelectorAll('[data-fopen]').forEach(b=>b.addEventListener('click',()=>fiveOpen(b.dataset.fopen))); }
+function fiveOpen(what){ FIVE.show=what; if(!FIVE.dlg){ const d=document.createElement('dialog'); d.id='fiveDlg'; document.body.appendChild(d); FIVE.dlg=d; d.addEventListener('close',fiveStop); d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
+    d.addEventListener('keydown',e=>{ if(FIVE.show==='all'||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')) return; e.preventDefault(); fiveStep(e.key==='ArrowRight'?1:-1); }); }
+  if(!FIVE.dlg.open) FIVE.dlg.showModal(); fiveDraw(); }
+function fiveStep(d){ const o=fiveOrder(); fiveStop(); FIVE.show=o[(o.indexOf(FIVE.show)+d+5)%5]; fiveDraw(); }
+function fiveDraw(){ const d=FIVE.dlg, one=FIVE.show!=='all', o=fiveOrder(), nm=FIVE.show, head=n=>{ const r=fiveNotes(n).filter(z=>z.i===0).map(z=>['low E','A','D','G','B','high E'][z.s]); return `<h3><span class="sw" style="background:${FIVE_TINT[n]}"></span>${n} shape <small>${posTxt(n)} \u00b7 roots on ${r.join(', ')}</small></h3>`; };
+  d.innerHTML=`<div class="fh"><h2>${fiveTitle()}${one?`, ${nm} shape`:': all five shapes'}</h2><button data-fclose="1" aria-label="Close">\u2715 Close</button></div>
+    <div class="ctl">${fiveLayerBtns()}<span style="width:8px"></span><button data-fshow="all" class="${one?'':'on'}">All five</button>${o.map(n=>`<button data-fshow="${n}" class="${nm===n?'on':''}">${n}</button>`).join('')}</div>
+    ${one?`<div class="one"><div class="fr">${head(nm)}<div class="scr">${fiveNeck(nm,true)}</div></div></div>
+      <div class="ctl"><button id="fivePlay">\u25b6 Play it</button><button data-fstep="-1">\u2190 Lower shape</button><button data-fstep="1">Higher shape \u2192</button><button data-fuse="1">Use the ${nm} shape on the page</button></div>
+      <p class="note" style="margin:4px 0 0">White lines join the roots, which is how you recognise the shape. Coloured dots are the chord tones to land on; dark dots are the notes in between. Tap a note to hear it. Practise it root to root first, then stretch to both edges and come back to the root.</p>`
+      :`<div class="all">${o.map(n=>`<div class="fr" data-fshow="${n}">${head(n)}${fiveNeck(n,true)}</div>`).join('')}</div><p class="note" style="margin:10px 0 0">Click a neck to open it on its own. Layout idea from <a href="https://www.instagram.com/p/DhlCBxcCgI-/" target="_blank" rel="noopener">@rynaylorguitar</a>.</p>`}`;
+  d.querySelector('[data-fclose]').addEventListener('click',()=>d.close());
+  d.querySelectorAll('[data-flayer]').forEach(b=>b.addEventListener('click',()=>{ fiveStop(); FIVE.layer=b.dataset.flayer; fiveDraw(); fiveView(); }));
+  d.querySelectorAll('[data-fshow]').forEach(b=>b.addEventListener('click',()=>{ fiveStop(); FIVE.show=b.dataset.fshow; fiveDraw(); d.scrollTop=0; }));
+  d.querySelectorAll('[data-fstep]').forEach(b=>b.addEventListener('click',()=>fiveStep(+b.dataset.fstep)));
+  const u=d.querySelector('[data-fuse]'); if(u) u.addEventListener('click',()=>{ state.pos='caged'; state.shape=nm; d.close(); render(); });
+  const pb=d.querySelector('#fivePlay'); if(pb) pb.addEventListener('click',()=>{ FIVE.on?fiveStop():fivePlay(nm); });
+  if(one){ d.querySelectorAll('[data-fn]').forEach(g=>g.addEventListener('click',()=>{ const [s,f]=g.dataset.fn.split('.').map(Number); fiveStop(); fiveAudio(); pluck(BASEMIDI[s]+f,audioCtx().currentTime+.03,1,.7); }));
+    const sc=d.querySelector('.scr'), g=d.querySelector('[data-fn]'); if(sc&&sc.scrollWidth>sc.clientWidth){ const ns=fiveNotes(nm), m=ns.reduce((a,n)=>a+n.f,0)/ns.length; sc.scrollLeft=sc.scrollWidth*(m/MAX_FRET)-sc.clientWidth/2; } } }
+function fiveAudio(){ const c=audioCtx(); if(!PLAYER.master){ PLAYER.master=c.createGain(); PLAYER.master.gain.value=0.35; PLAYER.master.connect(c.destination); } return c; }
+function fiveStop(){ FIVE.on=false; FIVE.timers.forEach(clearTimeout); FIVE.timers=[]; if(FIVE.dlg){ FIVE.dlg.querySelectorAll('.hit').forEach(g=>g.classList.remove('hit')); const b=FIVE.dlg.querySelector('#fivePlay'); if(b){ b.textContent='\u25b6 Play it'; b.classList.remove('on'); } } }
+// lowest root up to the top of the shape, down to the bottom, and home to the root
+function fivePlay(nm){ FIVE.starting=true; stopPlayback(); FIVE.starting=false; const up=fiveNotes(nm).sort((a,b)=>BASEMIDI[a.s]+a.f-BASEMIDI[b.s]-b.f), r=Math.max(0,up.findIndex(n=>n.i===0)), line=[...up.slice(r),...up.slice(0,-1).reverse(),...up.slice(1,r+1)], c=fiveAudio(), step=30/PLAYER.bpm;
+  FIVE.on=true; const b=FIVE.dlg.querySelector('#fivePlay'); b.textContent='\u25a0 Stop'; b.classList.add('on');
+  line.forEach((n,k)=>FIVE.timers.push(setTimeout(()=>{ if(!FIVE.on) return; pluck(BASEMIDI[n.s]+n.f,c.currentTime+.02,step*(k===line.length-1?4:1.2),.7); if(PLAYER.click&&k%2===0) tick(c.currentTime+.02,k%8===0);
+    FIVE.dlg.querySelectorAll('.hit').forEach(g=>g.classList.remove('hit')); const g=FIVE.dlg.querySelector(`[data-fn="${n.s}.${n.f}"]`); if(g) g.classList.add('hit'); },80+k*step*1000)));
+  FIVE.timers.push(setTimeout(fiveStop,80+(line.length+2)*step*1000)); }
+// ---------- Position tab: watch the chord change ----------
+// one grip per CAGED shape. A chord is three choices: x = the moving voice (R, 7, b7 or 6), t = the 3rd (3 or b3), v = the 5th (5 or b5).
+// E, A and D shapes: the octave root walks down R, 7, b7, 6. C and G shapes: there is no room below it, so the inner 5th gives way to 7, b7, 6 and the b5 moves to a higher string.
+const MORPH={ on:false, starting:false, timer:null, i:0, path:'full', cur:null, prev:null, el:null, geo:null };
+const MORPH_X={R:12,'7':11,b7:10,'6':9}, MT=(x,t,v)=>({x,t,v});
+const MORPH_PATHS={ full:{nm:'Major to dim7',seq:[{oct:true,x:'R',t:'3',v:'5'},MT('R','3','5'),MT('7','3','5'),MT('b7','3','5'),MT('6','3','5'),MT('6','b3','5'),MT('b7','b3','5'),MT('b7','b3','b5'),MT('6','b3','b5'),MT('R','3','5')]},
+  minor:{nm:'Minor line',seq:[{oct:true,x:'R',t:'b3',v:'5'},MT('R','b3','5'),MT('7','b3','5'),MT('b7','b3','5'),MT('6','b3','5'),MT('b7','b3','5'),MT('7','b3','5'),MT('R','b3','5')]} };
+const MORPH_NAMES={'R35':['','Major'],'Rb35':['m','Minor'],'Rb3b5':['dim','Diminished triad'],'R3b5':['(b5)','Major flat 5'],'735':['maj7','Major 7th'],'7b35':['m(maj7)','Minor, major 7th'],'73b5':['maj7b5','Major 7th flat 5'],'7b3b5':['dim(maj7)','Diminished, major 7th'],
+  'b735':['7','Dominant 7th'],'b7b35':['m7','Minor 7th'],'b73b5':['7b5','Dominant 7th flat 5'],'b7b3b5':['m7b5','Half-diminished 7th'],'635':['6','Major 6th'],'6b35':['m6','Minor 6th'],'63b5':['6(b5)','Major 6th flat 5'],'6b3b5':['dim7','Diminished 7th']};
+const MORPH_SHAPES={ E:{rs:0,mn:-1,mx:2}, A:{rs:1,mn:-1,mx:2}, D:{rs:2,mn:0,mx:3}, C:{rs:1,mn:-3,mx:1}, G:{rs:0,mn:-3,mx:1} };
+// the dots of a grip: id, string, fret from the root's fret, degree, shown or not
+function morphDots(sh,c){ const X=MORPH_X[c.x], fl=c.v==='b5'?1:0, mi=c.t==='b3'?1:0, tri=c.x==='R', o=!!c.oct, xl=c.x==='6'&&mi&&fl?'bb7':c.x;
+  const d=(id,s,f,l,on)=>({id,s,o:f,l,on:on!==false});
+  if(sh==='E') return [d('root',0,0,'R'),d('x',2,X-10,xl),d('t',3,1-mi,c.t,!o),d('v',4,-fl,c.v,!o)];
+  if(sh==='A') return [d('root',1,0,'R'),d('v',2,2-fl,c.v,!o),d('x',3,X-10,xl),d('t',4,2-mi,c.t,!o)];
+  if(sh==='D') return [d('root',2,0,'R'),d('v',3,2-fl,c.v,!o),d('x',4,X-9,xl),d('t',5,2-mi,c.t,!o)];
+  if(sh==='C') return [d('root',1,0,'R'),d('t',2,-1-mi,c.t,!o),tri?d('x',3,-3-fl,c.v,!o):d('x',3,X-10,xl),d('oct',4,-2,'R',tri||!(fl&&!mi)),d('v',5,-fl,c.v,!tri&&!!fl)];
+  return [d('root',0,0,'R'),d('t',1,-1-mi,c.t,!o),tri?d('x',2,-3-fl,c.v,!o):d('x',2,X-10,xl),d('oct',3,-3,'R',tri),d('v',4,-fl,c.v,!tri)]; }
+const morphKey=c=>c.oct?'oct':c.x+c.t+c.v, morphSeq=()=>MORPH_PATHS[MORPH.path].seq;
+const morphRoot=()=>(MORPH.path==='minor'?['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B']:['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'])[state.root];
+const morphName=c=>c.oct?morphRoot():morphRoot()+MORPH_NAMES[morphKey(c)][0];
+const MORPH_SEMI={R:0,'3':4,b3:3,'5':7,b5:6,'7':11,b7:10,'6':9,bb7:9};
+const morphNote=l=>spellDeg(morphRoot(),state.root,MORPH_SEMI[l],l);
+const morphFits=c=>morphDots(MORPH.geo.sh,c).every(d=>!d.on||MORPH.geo.f+d.o>=0);
+const morphText=c=>{ const D=morphDots(MORPH.geo.sh,c).filter(d=>d.on); return [0,1,2,3,4,5].map(s=>{ const d=D.find(z=>z.s===s); return d?MORPH.geo.f+d.o:'x'; }).join(' '); };
+function morphStop(){ MORPH.on=false; clearTimeout(MORPH.timer); MORPH.timer=null; const b=document.getElementById('morphPlay'); if(b){ b.textContent='\u25b6 Play'; b.classList.remove('on'); } }
+function morphSound(c,first){ const a=audioCtx(); if(!PLAYER.master){ PLAYER.master=a.createGain(); PLAYER.master.gain.value=0.35; PLAYER.master.connect(a.destination); }
+  const t=a.currentTime+0.06, beat=60/PLAYER.bpm, D=morphDots(MORPH.geo.sh,c).filter(d=>d.on).sort((x,y)=>x.s-y.s), strum=(at,len)=>D.forEach((d,k)=>pluck(BASEMIDI[d.s]+MORPH.geo.f+d.o,at+k*.035,len,.5));
+  if(first){ strum(t,beat*2); return; }
+  strum(t,beat*2); strum(t+beat*2,beat*1.6); if(PLAYER.click) for(let k=0;k<4;k++) tick(t+k*beat,k===0); }
+function morphTick(){ const q=morphSeq(); morphGo(q[MORPH.i],MORPH.i); morphSound(q[MORPH.i]); MORPH.timer=setTimeout(()=>{ if(!MORPH.on) return; MORPH.i=MORPH.i+1>=q.length?1:MORPH.i+1; morphTick(); },4*60000/PLAYER.bpm); }
+function morphStart(){ MORPH.starting=true; stopPlayback(); MORPH.starting=false; clearTimeout(MORPH.timer); MORPH.on=true; if(MORPH.i<0||MORPH.i>=morphSeq().length-1) MORPH.i=0; const b=document.getElementById('morphPlay'); if(b){ b.textContent='\u25a0 Stop'; b.classList.add('on'); } morphTick(); }
+function morphGo(c,i){ MORPH.prev=MORPH.cur; MORPH.cur=c; MORPH.i=i; morphDraw(); }
+// what moved, in words
+function morphSays(a,b){ if(b.oct) return `The ${state.shape}-shape skeleton: two roots, ${morphRoot()} and ${morphRoot()} an octave up`; if(!a||a.oct||morphKey(a)===morphKey(b)) return a&&a.oct?`Add the ${b.t==='b3'?'flat 3rd':'3rd'} and the 5th: ${morphNote(b.t)} and ${morphNote(b.v)}`:`${morphNote('R')} ${morphNote(b.t)} ${morphNote(b.v)}${b.x==='R'?'':' '+morphNote(b.x==='6'&&b.t==='b3'&&b.v==='b5'?'bb7':b.x)}`;
+  const lx=c=>c.x==='6'&&c.t==='b3'&&c.v==='b5'?'bb7':c.x, out=[]; const inner=state.shape==='C'||state.shape==='G'; [[lx(a),lx(b)],[a.t,b.t],[a.v,b.v]].forEach(([p,n],k)=>{ if(p===n) return;
+    if(k===0&&inner&&p==='R'){ out.push(state.shape==='G'?`the 5 moves up to the B string and the ${n} (${morphNote(n)}) takes its place on the D string`:`the inner 5 gives way to the ${n} (${morphNote(n)}) on the G string`); return; }
+    if(k===0&&inner&&n==='R'){ out.push(`the ${p} gives way to the 5 again: back to the triad`); return; } if(k===0&&MORPH_SEMI[p]===MORPH_SEMI[n]){ out.push(`the 6 is now heard as the bb7 (${morphNote(n)}, same fret)`.replace('the 6',p==='6'?'the 6':'the bb7').replace('the bb7 ('+morphNote(n),(n==='6'?'the 6 (':'the bb7 (')+morphNote(n))); return; }
+    const up=(k===0&&p==='R'?12:MORPH_SEMI[p])<(k===0&&n==='R'?12:MORPH_SEMI[n]), df=Math.abs((k===0&&p==='R'?12:MORPH_SEMI[p])-(k===0&&n==='R'?12:MORPH_SEMI[n])); out.push(`${p} \u2192 ${n} (${morphNote(p)} ${up?'up':'down'} to ${morphNote(n)}${df===1?', one fret':`, ${df} frets`})`); });
+  return out.join(' \u00b7 '); }
+function morphDraw(){ const G=MORPH.geo, c=MORPH.cur, el=MORPH.el; if(!G||!el) return; const D=morphDots(G.sh,c), q=morphSeq(), nx=MORPH.on?q[MORPH.i+1>=q.length?1:MORPH.i+1]:null, ND=nx?morphDots(G.sh,nx):null;
+  D.forEach(d=>{ const g=el.querySelector(`[data-md="${d.id}"]`); if(!g) return; const nt=morphNote(d.l), col=roleColour(d.l)||'var(--seventh)', n=ND&&ND.find(z=>z.id===d.id);
+    g.style.transform=`translate(${G.x(G.f+d.o)}px,${G.y(d.s)}px)`; g.style.opacity=d.on?1:0; g.style.pointerEvents=d.on&&d.id!=='root'&&d.id!=='oct'?'auto':'none';
+    g.querySelector('.mc').style.fill=d.l==='6'?'var(--ink)':col; g.querySelector('.ml').textContent=state.labels==='note'?nt:d.l; g.querySelector('.mb').textContent=state.labels==='note'?d.l:nt;
+    g.classList.toggle('next',!!(n&&d.on&&(n.o!==d.o||n.on!==d.on))); });
+  el.querySelector('#morphName').textContent=morphName(c); el.querySelector('#morphQual').textContent=c.oct?'Octave shape':MORPH_NAMES[morphKey(c)][1]; el.querySelector('#morphTab').textContent=morphText(c);
+  el.querySelector('#morphSay').textContent=morphSays(MORPH.prev,c);
+  el.querySelectorAll('[data-mi]').forEach(b=>b.classList.toggle('on',+b.dataset.mi===MORPH.i));
+  el.querySelectorAll('[data-mv]').forEach(b=>{ const [k,v]=b.dataset.mv.split(':'), t={x:c.x,t:c.t,v:c.v,[k]:v}; b.classList.toggle('on',!c.oct&&c[k]===v); b.disabled=!morphFits(t); }); }
+// a note moved by hand: stop the run, move it, name the chord and sound it
+function morphSet(k,v){ morphStop(); const c=MORPH.cur, n={x:c.x,t:c.t,v:c.v}; if(!c.oct||v!==undefined) n[k]=v; if(!morphFits(n)) return; const i=morphSeq().findIndex(z=>morphKey(z)===morphKey(n)); morphGo(n,i); morphSound(n,true); }
+function morphTap(id){ const c=MORPH.cur, tri=c.x==='R', k=id==='x'?'x':id, X=['R','7','b7','6']; if(k==='t') morphSet('t',c.t==='3'?'b3':'3'); else if(k==='v') morphSet('v',c.v==='5'?'b5':'5'); else if(k==='x') morphSet('x',X[(X.indexOf(c.x)+1)%4]); }
+function morphView(keepOn){ let el=document.getElementById('morph'); if(!el){ el=document.createElement('div'); el.id='morph'; document.getElementById('grid').before(el); }
+  const sh=state.shape, S=MORPH_SHAPES[sh], w=state.pos==='open'?{lo:0,hi:3}:placeShape(sh), f0=(state.root-TUNING[S.rs]+12)%12, mid=(w.lo+w.hi)/2;
+  const f=[f0,f0+12].filter(z=>z+S.mn>=0&&z+S.mx<=MAX_FRET).sort((a,b)=>Math.abs(a+(S.mn+S.mx)/2-mid)-Math.abs(b+(S.mn+S.mx)/2-mid))[0];
+  const lo=Math.max(0,f+S.mn-1), slim=window.innerWidth<600, hi=Math.max(lo+(slim?4:5),f+S.mx+(slim?0:1)), L=38, FW=slim?58:78, RG=27, T=26, n=hi-(lo===0?0:lo-1), first=lo===0?1:lo, W=L+FW*(hi-first+1)+14, H=T+RG*5+34;
+  const x=z=>z===0?L-19:L+FW*(z-first+.5), y=s=>T+RG*(5-s); MORPH.el=el; MORPH.geo={sh,f,x,y};
+  const MK=[3,5,7,9,15,17], wood=`<rect x="${L}" y="${T-7}" width="${FW*(hi-first+1)}" height="${RG*5+14}" rx="3" fill="var(--wood,#e9e0cc)"/>`;
+  let sv=wood; for(let z=first;z<=hi;z++){ const cx=L+FW*(z-first+.5); if(MK.includes(z)) sv+=`<circle cx="${cx}" cy="${T+RG*2.5}" r="6" fill="var(--ink)" opacity=".13"/>`; if(z===12) sv+=`<circle cx="${cx}" cy="${T+RG*1.5}" r="6" fill="var(--ink)" opacity=".13"/><circle cx="${cx}" cy="${T+RG*3.5}" r="6" fill="var(--ink)" opacity=".13"/>`; sv+=`<line x1="${L+FW*(z-first+1)}" y1="${T-7}" x2="${L+FW*(z-first+1)}" y2="${T+RG*5+7}" stroke="var(--ink)" stroke-width="1.6" opacity=".45"/><text x="${cx}" y="${T+RG*5+27}" text-anchor="middle" font-size="13" fill="var(--muted,#6b7280)">${z}</text>`; }
+  sv+=`<line x1="${L}" y1="${T-7}" x2="${L}" y2="${T+RG*5+7}" stroke="var(--ink)" stroke-width="${first===1?6:1.6}" opacity="${first===1?1:.45}"/>`;
+  for(let s=0;s<6;s++) sv+=`<line x1="${L}" y1="${y(s)}" x2="${W-14}" y2="${y(s)}" stroke="var(--ink)" stroke-width="${2.6-s*.32}" opacity=".7"/>${lo===0?'':`<text x="${L-14}" y="${y(s)+4}" text-anchor="middle" font-size="12" fill="var(--muted,#6b7280)">${'EADGBE'[s]}</text>`}`;
+  const base=MORPH.cur||morphSeq()[1];   // the octave root stays faintly marked, as the landmark the other notes move around
+  const od={E:[2,2],A:[3,2],D:[4,3],C:[4,-2],G:[3,-3]}[sh]; sv+=`<circle cx="${x(f+od[1])}" cy="${y(od[0])}" r="14" fill="none" stroke="var(--root)" stroke-width="2" stroke-dasharray="4 3" opacity=".75"/>`;
+  const ids=sh==='C'||sh==='G'?['root','t','oct','v','x']:['root','t','v','x'];
+  ids.forEach(id=>{ sv+=`<g class="md" data-md="${id}"><circle class="mr" r="18.5" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle class="mc" r="14"/><text class="ml" y="4.8" text-anchor="middle" font-size="13" font-weight="700" fill="#fff"></text><text class="mb" x="17" y="-9" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)" stroke="var(--paper,#fff)" stroke-width="3" paint-order="stroke"></text></g>`; });
+  const q=morphSeq(), seg=(k,nm,vs)=>`<span class="lbl" style="margin-left:6px">${nm}</span>${vs.map(v=>`<button data-mv="${k}:${v}">${v}</button>`).join('')}`;
+  el.innerHTML=`<style>#morph{background:var(--panel);border-radius:10px;padding:14px 16px;margin:0 0 16px}#morph h2{margin:0 0 8px;font-size:15px}#morph h2 small{font-weight:400}#morph .mwrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}#morph svg{flex:1 1 420px;max-width:640px;min-width:0;width:100%;height:auto;display:block}
+    #morph .md{transition:transform .45s cubic-bezier(.3,.8,.3,1),opacity .35s;cursor:pointer}#morph .md[data-md=root],#morph .md[data-md=oct]{cursor:default}#morph .mr{opacity:0}#morph .md.next .mr{animation:mpulse 1s ease-in-out infinite}@keyframes mpulse{50%{opacity:.8}}#morph .mc{transition:fill .3s}
+    @media (prefers-reduced-motion:reduce){#morph .md{transition:none}#morph .md.next .mr{animation:none;opacity:.7}}
+    #morph .mside{flex:1 1 210px;min-width:0}#morphName{font-size:34px;font-weight:700;line-height:1.1}#morphQual{font-size:15px}#morphTab{font-size:15px;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:.03em}#morphSay{margin-top:8px;font-size:14px;min-height:3.2em}
+    #morph .mrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}#morph button:disabled{opacity:.35}</style>
+    <h2>Watch the chord change <small>${sh} shape \u00b7 one note moves at a time \u00b7 press play, or tap a note to move it yourself</small></h2>
+    <div class="mwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Guitar neck: ${sh}-shape chord with moving notes">${sv}</svg>
+      <div class="mside" aria-live="off"><div id="morphName"></div><div id="morphQual"></div><div id="morphTab"></div><div id="morphSay"></div></div></div>
+    <div class="ctl mrow"><button id="morphPlay">\u25b6 Play</button><button data-mstep="-1" title="previous chord">\u2190 Back</button><button data-mstep="1" title="next chord">Next \u2192</button><span class="lbl" style="margin-left:6px">Run</span>${Object.entries(MORPH_PATHS).map(([k,v])=>`<button data-mpath="${k}" class="${MORPH.path===k?'on':''}">${v.nm}</button>`).join('')}</div>
+    <div class="ctl mrow">${q.map((c,i)=>`<button data-mi="${i}">${c.oct?'Octave':morphName(c)}</button>`).join('')}</div>
+    <div class="ctl mrow"><span class="lbl">Build your own</span>${seg('x','Top voice',['R','7','b7','6'])}${seg('t','3rd',['3','b3'])}${seg('v','5th',['5','b5'])}</div>
+    <p class="note" style="margin:10px 0 0">${sh==='C'||sh==='G'?`In the ${sh} shape the octave root has no room to step down, so the inner 5th gives way to the 7th instead. `:'The octave root is the voice that walks down: R, 7, b7, 6. '}The dashed ring marks the octave root. While it plays, a pulsing ring shows which note moves next. Speed follows the tempo at the top. Idea from <a href="https://www.instagram.com/reels/DhTAfFBMGw9/" target="_blank" rel="noopener">@rynaylorguitar</a>.</p>`;
+  el.querySelector('#morphPlay').addEventListener('click',()=>{ MORPH.on?morphStop():morphStart(); });
+  const jump=i=>{ morphStop(); morphGo(morphSeq()[i],i); morphSound(morphSeq()[i],true); };
+  el.querySelectorAll('[data-mstep]').forEach(b=>b.addEventListener('click',()=>{ const k=morphSeq().length, d=+b.dataset.mstep; jump(MORPH.i<0?1:(MORPH.i+d+k)%k); }));
+  el.querySelectorAll('[data-mi]').forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.mi)));
+  el.querySelectorAll('[data-mpath]').forEach(b=>b.addEventListener('click',()=>{ const was=MORPH.on; morphStop(); MORPH.path=b.dataset.mpath; MORPH.i=1; MORPH.cur=MORPH.prev=null; morphView(was); }));
+  el.querySelectorAll('[data-mv]').forEach(b=>b.addEventListener('click',()=>{ const [k,v]=b.dataset.mv.split(':'); morphSet(k,v); }));
+  el.querySelectorAll('[data-md]').forEach(g=>g.addEventListener('click',()=>morphTap(g.dataset.md)));
+  if(!MORPH.cur||!morphFits(MORPH.cur)){ MORPH.i=1; MORPH.cur=morphSeq()[1]; } MORPH.prev=null; morphDraw();
+  if(keepOn){ if(MORPH.i<0) MORPH.i=1; MORPH.on=true; const b=el.querySelector('#morphPlay'); b.textContent='\u25a0 Stop'; b.classList.add('on'); morphTick(); } }
 // ---------- practice session: one draw from each part of the site, timed ----------
 const SESSION={ blocks:[], idx:-1, remaining:0, running:false, timer:null, total:40 };
 // ---------- daily plan link: #plan=<base64url JSON> (from the Guitar Daily page) or the short #gd=... form (from its morning email) opens the page on a ready-made session ----------
@@ -5003,7 +5152,7 @@ function dailyView(){ const el=document.getElementById('daily'); if(!el) return;
   el.innerHTML=h; const ta=el.querySelector('#gdNote'); if(ta) ta.value=gdDay(GD.day).note||''; const out=el.querySelector('#gdOut'); if(out) out.value=JSON.stringify(gdExport()); }
 
 // ---------- section tabs (one section visible at a time, no scrolling) ----------
-const SECTIONS=[['daily','Guitar Daily',['daily']],['shapes','Position',['grid','posPractice']],['castab','Chord → arpeggio → scale',['casTab']],['cowboy','Cowboy chords',['cowboy']],['triads','Triads & voicings',['triads','shells','drop3','drop2','ext','slash']],['numsys','Chord numbers',['numsys']],['modes','Modes',['modes']],['intervals','Scale in intervals',['dyads','seq']],['practice','Practice',['practice']],['listen','Listen',['listen']],['metro','Metronome',['metro']],['study','Study a piece',['study']]];
+const SECTIONS=[['daily','Guitar Daily',['daily']],['shapes','Position',['five','morph','grid','posPractice']],['castab','Chord → arpeggio → scale',['casTab']],['cowboy','Cowboy chords',['cowboy']],['triads','Triads & voicings',['triads','shells','drop3','drop2','ext','slash']],['numsys','Chord numbers',['numsys']],['modes','Modes',['modes']],['intervals','Scale in intervals',['dyads','seq']],['practice','Practice',['practice']],['listen','Listen',['listen']],['metro','Metronome',['metro']],['study','Study a piece',['study']]];
 function sectionsView(){
   const nav=document.getElementById('sections');
   nav.innerHTML=SECTIONS.map(([id,nm])=>`<button data-sec="${id}" class="${state.section===id?'on':''}">${nm}</button>`).join('')+`<button data-neck="1" class="necktoggle">${state.neckHidden?'Show neck':'Hide neck'}</button>`;
@@ -5143,7 +5292,7 @@ function foldSections(pel){
         sm.addEventListener('click',e=>{ if(e.target.closest('select,input,button,a,label')) e.preventDefault(); });
         d.addEventListener('toggle',()=>{ const o=new Set(Array.isArray(state.secOpen)?state.secOpen:[]); if(d.open) o.add(key); else o.delete(key); state.secOpen=[...o]; saveSettings(); });
       }); }); }); }
-function render(){ PLAYER.reg=[]; stopPlayback(); saveSettings();
+function render(){ PLAYER.reg=[]; const morphWas=MORPH.on&&state.section==='shapes'; stopPlayback(); saveSettings();
   const q=state.quality, rootName=NOTES[state.root];
   { const minorish=MINORISH.includes(state.quality), rel=(state.root+(minorish?3:9))%12;
     document.querySelectorAll('#roots button').forEach(b=>{ const r=+b.dataset.r; b.classList.toggle('on',r===state.root); b.classList.toggle('rel',r===rel&&r!==state.root);
@@ -5250,6 +5399,8 @@ function render(){ PLAYER.reg=[]; stopPlayback(); saveSettings();
   } else if(el) el.remove();
   shellsView();
   drop3View();
+  fiveView();
+  morphView(morphWas);
   extView();
   slashView();
   numsysView();
